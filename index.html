@@ -1,0 +1,1079 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Diário da Retomada</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LariFit">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#2F55D9">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: uma coluna estreita tipo caderno de treino; o "Hoje" no topo, depois semana, fase, medidas. */
+:root{
+  --bg:#EDF1F4; --surface:#FFFFFF; --ink:#15212B; --muted:#5D6B78; --line:#D5DDE4;
+  --accent:#2F55D9; --accent-soft:#E2E8FB; --bonus:#C9821A; --bonus-soft:#F8EBD3;
+  --good:#2C8C5E; --good-soft:#DCF0E5; --warn:#B7791F; --bad:#A34848; --bad-soft:#F5E1E1;
+  --display:"Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E151B; --surface:#172129; --ink:#E5ECF1; --muted:#93A2AF; --line:#2A3742;
+  --accent:#86A2FF; --accent-soft:#1F2A4A; --bonus:#E9B25A; --bonus-soft:#3A2E1A;
+  --good:#5CC492; --good-soft:#173528; --warn:#E3AE5C; --bad:#E08484; --bad-soft:#3A2223; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E151B; --surface:#172129; --ink:#E5ECF1; --muted:#93A2AF; --line:#2A3742;
+  --accent:#86A2FF; --accent-soft:#1F2A4A; --bonus:#E9B25A; --bonus-soft:#3A2E1A;
+  --good:#5CC492; --good-soft:#173528; --warn:#E3AE5C; --bad:#E08484; --bad-soft:#3A2223; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+main{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:2rem;font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.25rem;font-weight:700}
+h3{font-size:1rem;font-weight:700}
+p{margin:0}
+.label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+section{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-direction:column;gap:14px}
+.sub{color:var(--muted)}
+.notice{font-size:.85rem;padding:8px 12px;border-radius:10px;background:var(--bonus-soft);color:var(--ink)}
+
+/* fases */
+.phases{display:grid;grid-template-columns:2fr 4fr 2.4fr 1fr;gap:4px}
+.ph{height:8px;border-radius:4px;background:var(--line);position:relative}
+.ph.done{background:var(--accent);opacity:.45}
+.ph.now{background:var(--accent)}
+.phnames{display:grid;grid-template-columns:2fr 4fr 2.4fr 1fr;gap:4px;font-size:.72rem;color:var(--muted)}
+.phnames span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phnames .cur{color:var(--ink);font-weight:700}
+.stats{display:flex;flex-wrap:wrap;gap:8px 20px}
+.stat{display:flex;flex-direction:column}
+.stat b{font-family:var(--display);font-size:1.5rem;font-weight:700;line-height:1.1}
+
+/* hoje */
+.today-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.daytype{font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.daytype.casa{background:var(--good-soft);color:var(--good)}
+.sugg{border-left:3px solid var(--accent);padding:2px 0 2px 12px;display:flex;flex-direction:column;gap:2px}
+.q{display:flex;flex-direction:column;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:.9rem;
+  padding:7px 12px;border-radius:999px;cursor:pointer;min-height:38px}
+.chip:hover{border-color:var(--accent)}
+.chip:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.g[aria-pressed="true"]{background:var(--good);border-color:var(--good)}
+.chip.b[aria-pressed="true"]{background:var(--bonus);border-color:var(--bonus);color:#1b1306}
+.chip.r[aria-pressed="true"]{background:var(--bad);border-color:var(--bad)}
+:root[data-theme="dark"] .chip[aria-pressed="true"]{color:#0E151B}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chip[aria-pressed="true"]{color:#0E151B}}
+textarea,input[type=number]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+textarea{min-height:56px;resize:vertical}
+.btn{appearance:none;border:0;background:var(--accent);color:var(--surface);font:inherit;font-weight:700;padding:11px 18px;border-radius:10px;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.saved{color:var(--good);font-weight:700;font-size:.9rem}
+
+/* semana */
+.weeknav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.weeknav button{appearance:none;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;width:36px;height:36px;cursor:pointer;font-size:1rem}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{appearance:none;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 2px 8px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-width:0}
+.day.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.day.future{opacity:.45}
+.day .dw{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.day .dn{font-weight:700;font-size:.95rem}
+.dot{width:22px;height:22px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-size:.7rem;font-weight:700}
+.dot.feito{background:var(--good);border:0;color:var(--surface)}
+.dot.bonus{background:var(--bonus);border:0;color:var(--surface)}
+.dot.descanso{background:var(--accent-soft);border:2px solid var(--accent)}
+.dot.naodeu{background:var(--bad-soft);border:2px solid var(--bad)}
+.drop{width:8px;height:8px;border-radius:2px 50% 50% 50%;transform:rotate(45deg);background:var(--line)}
+.drop.sim{background:var(--accent)} .drop.quase{background:var(--accent);opacity:.45}
+.pd{font-size:.62rem;color:var(--muted);height:.8rem;line-height:.8rem}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.78rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.meter{display:flex;flex-direction:column;gap:4px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--good);border-radius:4px}
+.wkstats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.weekdays-pick{display:flex;flex-wrap:wrap;gap:6px}
+
+/* plano */
+ol.plan{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+ol.plan li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+ol.plan .n{width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-family:var(--display)}
+ol.plan li>div{min-width:0}
+.tips{display:flex;flex-direction:column;gap:8px;margin:0;padding-left:18px}
+.knee{background:var(--bad-soft);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:700;color:var(--accent)}
+details .inner{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+
+/* medidas */
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.9rem}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+td .warn{color:var(--warn)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.mgrid label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}
+svg text{fill:var(--muted);font-family:var(--body);font-size:11px}
+.sugg .wo{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column}
+.sugg .wo li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.sugg .wo li:last-child{border-bottom:0}
+.sugg .wo li span:first-child{font-weight:700;min-width:0}
+.sugg .wo .cue{grid-column:1 / -1;font-size:.8rem;color:var(--muted);font-weight:400}
+.sugg .wo .kg{grid-column:1 / -1;font-size:.82rem;color:var(--accent)}
+.weekplan{display:flex;flex-direction:column;gap:2px}
+.weekplan:empty{display:none}
+.wp{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:4px 0;font-size:.9rem}
+.wp span:first-child{color:var(--muted);text-transform:capitalize}
+.wp.treino span:last-child{font-weight:700}
+.wp.descanso span:last-child,.wp.ativo span:last-child,.wp.bonus span:last-child{color:var(--muted)}
+.cheflink{display:flex;justify-content:space-between;align-items:center;gap:12px;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.cheflink:hover{border-color:var(--accent)}
+.cheflink>span:first-child{display:flex;flex-direction:column;min-width:0}
+.cheflink>span:last-child{color:var(--accent);font-size:1.3rem}
+.day .mn{width:16px;height:4px;border-radius:2px;background:transparent}
+.day .mn.on{background:var(--bad)}
+.cycle{flex-direction:row;flex-wrap:wrap;gap:8px 24px}
+.cycle:empty{display:none}
+.tform{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.tform label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}
+.testnote{font-size:.88rem;background:var(--accent-soft);border-radius:10px;padding:8px 12px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .hd{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:center;padding-bottom:2px}
+.cd{appearance:none;font:inherit;color:var(--ink);aspect-ratio:1/1;max-width:100%;border-radius:9px;border:2px dashed var(--line);background:transparent;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;position:relative;padding:0;min-width:0}
+.cd .n{font-size:.85rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.cd .mb{width:60%;height:3px;border-radius:2px;background:transparent}
+.cd .mb.on{background:var(--bad)}
+.cd.feito{background:var(--good);border:2px solid var(--good);color:var(--surface)}
+.cd.bonus{background:var(--bonus);border:2px solid var(--bonus);color:var(--surface)}
+.cd.descanso{background:var(--accent-soft);border:2px solid var(--accent)}
+.cd.naodeu{background:var(--bad-soft);border:2px solid var(--bad)}
+.cd.feito .mb.on,.cd.bonus .mb.on{background:var(--surface)}
+.cd.full{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
+.cd.future{border-style:solid;border-color:transparent;color:var(--muted);cursor:default}
+.cd.out{visibility:hidden}
+.cd.today .n{text-decoration:underline;text-underline-offset:3px}
+.msum{display:flex;flex-wrap:wrap;gap:8px 20px}
+.msum .stat b{font-size:1.2rem}
+.rmeter{display:flex;flex-direction:column;gap:6px}
+.rbar{position:relative;height:12px;background:var(--line);border-radius:6px;overflow:visible}
+.rbar>i{display:block;height:100%;background:var(--good);border-radius:6px}
+.rbar .mk{position:absolute;top:-4px;width:2px;height:20px;background:var(--ink);opacity:.5}
+.rlabs{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted)}
+.prize{background:var(--bonus-soft);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.prize b{font-family:var(--display)}
+.tokens{display:flex;flex-wrap:wrap;gap:8px 24px}
+.coin{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--bonus);color:var(--surface);font-weight:800;font-family:var(--display);margin-right:4px}
+.marcos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.marcos li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.marcos li:last-child{border-bottom:0}
+.marcos li>div{min-width:0;display:flex;flex-direction:column;gap:6px}
+.mi{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-weight:800;background:var(--bg);border:2px dashed var(--line);color:var(--muted);font-size:.8rem}
+.marcos li.ok .mi{background:var(--good);border:0;color:var(--surface)}
+.marcos li.lock{opacity:.7}
+footer{font-size:.8rem;color:var(--muted);text-align:center}
+.meals{display:flex;flex-direction:column;gap:0}
+.meal{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.meal:last-child{border-bottom:0}
+.meal>div{min-width:0}
+.meal .mlab{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;padding-top:2px}
+.swap{appearance:none;background:none;border:1px solid var(--line);color:var(--accent);border-radius:8px;font:inherit;font-size:.8rem;padding:4px 8px;cursor:pointer;white-space:nowrap}
+.menutip{font-size:.88rem;background:var(--accent-soft);border-radius:10px;padding:8px 12px}
+.cargas{display:flex;flex-direction:column}
+.cg{display:grid;grid-template-columns:1fr 84px auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.cg:last-child{border-bottom:0}
+.cg>div{min-width:0}
+.cg small{display:block;color:var(--muted);font-size:.78rem}
+.cg input{padding:6px 8px}
+@media (prefers-reduced-motion: no-preference){.chip,.day{transition:background .15s,border-color .15s}}
+</style>
+
+</head><body>
+<main>
+  <header>
+    <div class="label">Projeto de inverno · nov 2026 – jan 2027</div>
+    <h1>Diário da Retomada</h1>
+    <div class="phases" id="phbars"></div>
+    <div class="phnames" id="phnames"></div>
+    <div class="stats">
+      <div class="stat"><span class="label">Fase atual</span><b id="stFase">—</b></div>
+      <div class="stat"><span class="label">Dias marcados seguidos</span><b class="num" id="stStreak">0</b></div>
+      <div class="stat"><span class="label" id="stCheckL">Até a pesagem</span><b class="num" id="stCheck">—</b></div>
+    </div>
+    <p class="notice" id="notice" hidden></p>
+  </header>
+
+  <section aria-labelledby="hojeT">
+    <div class="card">
+      <div class="today-head">
+        <div>
+          <div class="label" id="selLabel">Hoje</div>
+          <h2 id="hojeT">—</h2>
+        </div>
+        <span class="daytype" id="dayType">—</span>
+      </div>
+      <div class="q"><span class="label" id="lKind">Tipo de dia</span>
+        <div class="chips" role="group" aria-labelledby="lKind" id="kindPick">
+          <button class="chip" data-kd="presencial" aria-pressed="false">Presencial</button>
+          <button class="chip" data-kd="casa" aria-pressed="false">Em casa</button>
+          <button class="chip" data-kd="folga" aria-pressed="false">Folga ou feriado</button>
+        </div>
+      </div>
+      <div class="sugg" id="sugg"></div>
+
+      <div class="q"><span class="label" id="lTreino">Treino</span>
+        <div class="chips" role="group" aria-labelledby="lTreino" data-f="treino">
+          <button class="chip g" data-v="feito" aria-pressed="false">Treinei</button>
+          <button class="chip b" data-v="bonus" aria-pressed="false">Treino bônus</button>
+          <button class="chip" data-v="descanso" aria-pressed="false">Descanso planejado</button>
+          <button class="chip r" data-v="naodeu" aria-pressed="false">Não deu</button>
+        </div>
+      </div>
+      <div class="q" id="qTipo"><span class="label" id="lTipo">O que você fez</span>
+        <div class="chips" role="group" aria-labelledby="lTipo" data-f="tipo">
+          <button class="chip" data-v="bici" aria-pressed="false">Bici</button>
+          <button class="chip" data-v="forca" aria-pressed="false">Força</button>
+          <button class="chip" data-v="caminhada" aria-pressed="false">Caminhada</button>
+          <button class="chip" data-v="corrida" aria-pressed="false">Corrida</button>
+          <button class="chip" data-v="outro" aria-pressed="false">Outro</button>
+        </div>
+      </div>
+      <div class="q"><span class="label" id="lAgua">Água</span>
+        <div class="chips" role="group" aria-labelledby="lAgua" data-f="agua">
+          <button class="chip g" data-v="sim" aria-pressed="false">Bati a meta</button>
+          <button class="chip b" data-v="quase" aria-pressed="false">Quase</button>
+          <button class="chip r" data-v="nao" aria-pressed="false">Ficou baixa</button>
+        </div>
+      </div>
+      <div class="q"><span class="label" id="lDia">Como foi o dia</span>
+        <div class="chips" role="group" aria-labelledby="lDia" data-f="dia">
+          <button class="chip" data-v="ruim" aria-pressed="false">Pesado</button>
+          <button class="chip" data-v="ok" aria-pressed="false">Normal</button>
+          <button class="chip" data-v="bem" aria-pressed="false">Bom</button>
+          <button class="chip" data-v="otimo" aria-pressed="false">Ótimo</button>
+        </div>
+      </div>
+      <div class="q"><span class="label" id="lMenst">Menstruação</span>
+        <div class="chips" role="group" aria-labelledby="lMenst" data-f="menst">
+          <button class="chip r" data-v="sim" aria-pressed="false">Estou menstruada hoje</button>
+        </div>
+      </div>
+      <div class="q"><span class="label" id="lJoelho">Alguma dor no treino?</span>
+        <div class="chips" role="group" aria-labelledby="lJoelho" data-f="joelho">
+          <button class="chip g" data-v="ok" aria-pressed="false">Nenhuma</button>
+          <button class="chip r" data-v="doeu" aria-pressed="false">Incomodou</button>
+        </div>
+      </div>
+      <div class="q"><label class="label" for="nota">Nota rápida (opcional)</label>
+        <textarea id="nota" placeholder="Ex.: bici 25 min nível 5, menstruação, dormi mal, pizza com o marido…"></textarea>
+      </div>
+      <div class="row">
+        <button class="btn" id="saveDay">Marcar o dia</button>
+        <span class="saved" id="savedMsg" role="status"></span>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="recT">
+    <h2 id="recT">Recompensas</h2>
+    <div class="card" id="recCard"></div>
+    <div class="card" id="marcosCard"></div>
+    <details>
+      <summary>Editar minhas recompensas</summary>
+      <div class="inner">
+        <label class="label" for="recSemana">Recompensas da semana (uma por linha)</label>
+        <textarea id="recSemana" rows="5"></textarea>
+        <label class="label" for="recGrandes">Prêmios grandes (uma por linha)</label>
+        <textarea id="recGrandes" rows="4"></textarea>
+        <div class="row"><button class="btn" id="saveRec">Salvar recompensas</button><span class="saved" id="recMsg" role="status"></span></div>
+      </div>
+    </details>
+  </section>
+
+  <a class="cheflink" href="https://claude.ai/artifact/Sk9penxFnmPYpY22Td7C6J" target="_blank" rel="noopener">
+    <span><span class="label">Comida</span><b>Chef de Cozinha</b><span class="muted">Receitas e busca pelo que você tem em casa</span></span><span aria-hidden="true">→</span>
+  </a>
+
+  <section aria-labelledby="semT">
+    <div class="weeknav">
+      <button id="prevW" aria-label="Semana anterior">‹</button>
+      <h2 id="semT">Semana</h2>
+      <button id="nextW" aria-label="Próxima semana">›</button>
+    </div>
+    <div class="week" id="week"></div>
+    <div class="weekplan" id="weekPlan"></div>
+    <div class="legend">
+      <span><i style="background:var(--good)"></i>Treinou</span>
+      <span><i style="background:var(--bonus)"></i>Bônus</span>
+      <span><i style="background:var(--accent-soft);border:2px solid var(--accent)"></i>Descanso</span>
+      <span><i style="background:var(--bad-soft);border:2px solid var(--bad)"></i>Não deu</span>
+      <span><i style="background:var(--accent);border-radius:2px 50% 50% 50%"></i>Água ok</span>
+      <span><i style="background:var(--bad);width:14px;height:4px;border-radius:2px"></i>Menstruação</span>
+      <span>P = presencial</span>
+    </div>
+    <div class="card cycle" id="cycleCard"></div>
+    <div class="card">
+      <div class="wkstats">
+        <div class="meter"><span class="label">Treinos mínimos</span><b class="num" id="wTreinos">0 de 3</b><div class="bar"><i id="wTreinosBar" style="width:0"></i></div></div>
+        <div class="meter"><span class="label">Água na meta</span><b class="num" id="wAgua">0 de 7</b><div class="bar"><i id="wAguaBar" style="width:0"></i></div></div>
+      </div>
+      <p class="muted" id="wNote"></p>
+      <div class="q"><span class="label" id="lPres">Meus dias presenciais</span>
+        <div class="weekdays-pick" role="group" aria-labelledby="lPres" id="presPick"></div>
+      </div>
+      <p class="muted" style="font-size:.85rem" id="ckinNote">No domingo ou na segunda, escreva "check-in" no chat do projeto. Eu leio esta semana e te devolvo: o que foi bem, o que melhorar e a prioridade da próxima.</p>
+      <div class="row"><button class="btn ghost" id="copyWeek">Copiar resumo da semana</button><span class="saved" id="copyMsg" role="status"></span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="calT">
+    <div class="weeknav">
+      <button id="prevM" aria-label="Mês anterior">‹</button>
+      <h2 id="calT">Calendário</h2>
+      <button id="nextM" aria-label="Próximo mês">›</button>
+    </div>
+    <div class="card">
+      <div class="msum" id="mSum"></div>
+      <div class="cal" id="cal" role="grid"></div>
+      <div class="legend">
+        <span><i style="background:var(--good)"></i>Treinou</span>
+        <span><i style="background:var(--bonus)"></i>Bônus</span>
+        <span><i style="background:var(--accent-soft);border:2px solid var(--accent)"></i>Descanso</span>
+        <span><i style="background:var(--bad-soft);border:2px solid var(--bad)"></i>Não deu</span>
+        <span><i style="border:2px dashed var(--line)"></i>Sem marcação</span>
+        <span><i style="background:var(--bad);width:14px;height:4px;border-radius:2px"></i>Menstruação</span>
+        <span><i style="border:2px solid var(--ink);background:transparent"></i>Dia completo</span>
+      </div>
+      <p class="muted" style="font-size:.82rem">Dia completo: treino feito (ou descanso planejado) e água na meta. Toque num dia para ver ou corrigir.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="planT">
+    <h2 id="planT">Plano da fase</h2>
+    <div class="card" id="planCard"></div>
+    <div class="card">
+      <h3>Como evoluir</h3>
+      <p>Use uma carga em que as duas últimas repetições fiquem difíceis, mas com a técnica limpa. Quando você completar todas as séries no topo da faixa (por exemplo 3 × 10 inteiras), toque em "Ficou fácil" e suba a carga.</p>
+      <p>Se o peso de casa acabar, continue evoluindo de outro jeito: mais repetições (até 15), descida bem lenta (3 s) ou a versão de uma perna só.</p>
+      <p>A cada 6 a 8 semanas, faça uma semana leve, com metade das séries. O músculo cresce na recuperação.</p>
+      <p class="muted" style="font-size:.88rem">Para perder gordura, quem decide é a alimentação. A força garante que o que você perde seja gordura e não músculo. Uma porção de proteína do tamanho da palma da mão em cada refeição ajuda nas duas coisas. Exercício de abdômen não queima a gordura da barriga: ela diminui com o corpo todo.</p>
+      <p class="muted" style="font-size:.85rem">Material: banco, barra e halteres com discos de 1 e 2 kg, anilhas de 10 kg, kettlebell de 6 kg, tornozeleiras de 3 kg, elástico, barra fixa, bici e stepper.</p>
+    </div>
+    <div class="knee">
+      <h3>Se alguma dor aparecer</h3>
+      <p>Dor articular durante o exercício é sinal para parar aquele movimento e trocar por outro que não doa. Marque "Incomodou" no dia; se repetir, a gente ajusta o plano. Dor muscular no dia seguinte é normal.</p>
+    </div>
+    <details>
+      <summary>Ver as outras fases</summary>
+      <div class="inner" id="otherPhases"></div>
+    </details>
+  </section>
+
+  <section aria-labelledby="cargaT">
+    <h2 id="cargaT">Minhas cargas</h2>
+    <div class="card">
+      <p class="muted" style="font-size:.9rem">Anote o peso que usou. Quando todas as séries ficarem fáceis, toque em "Ficou fácil" e a página sobe a carga para o próximo treino.</p>
+      <div class="cargas" id="cargas"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="testeT">
+    <h2 id="testeT">Teste do mês</h2>
+    <div class="card" id="testeCard"></div>
+  </section>
+
+  <section aria-labelledby="medT">
+    <h2 id="medT">Medidas</h2>
+    <div class="card">
+      <div id="chart" aria-label="Cintura ao longo do tempo"></div>
+      <div class="tablewrap"><table id="mtable"></table></div>
+      <p class="notice" id="medMenst" hidden>Hoje você marcou menstruação. As medidas podem sair maiores por retenção de líquido: se puder, meça em outro dia.</p>
+      <p class="muted" style="font-size:.85rem">Meça sempre igual: de manhã, em jejum, fora da menstruação, cintura no mesmo ponto (acima do umbigo). Próxima medição sugerida: <b id="nextMed">23 de novembro</b>.</p>
+      <details>
+        <summary>Registrar medição de hoje</summary>
+        <div class="inner">
+          <div class="mgrid">
+            <label for="mCintura">Cintura (cm)<input type="number" id="mCintura" step="0.5" inputmode="decimal"></label>
+            <label for="mQuadril">Quadril (cm)<input type="number" id="mQuadril" step="0.5" inputmode="decimal"></label>
+            <label for="mCoxaD">Coxa dir. (cm)<input type="number" id="mCoxaD" step="0.5" inputmode="decimal"></label>
+            <label for="mCoxaE">Coxa esq. (cm)<input type="number" id="mCoxaE" step="0.5" inputmode="decimal"></label>
+            <label for="mBraco">Braço (cm)<input type="number" id="mBraco" step="0.5" inputmode="decimal"></label>
+          </div>
+          <label class="label" for="mObs">Observação</label>
+          <textarea id="mObs" placeholder="Ex.: em jejum, depois de evacuar, 2º dia de menstruação…"></textarea>
+          <div class="row"><button class="btn" id="saveMed">Salvar medição</button><span class="saved" id="medMsg" role="status"></span></div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section aria-labelledby="bkT">
+    <h2 id="bkT">Backup dos dados</h2>
+    <div class="card">
+      <p class="muted" id="bkInfo">Copie seus dados para guardar ou para levar a outro aparelho ou à outra versão da página.</p>
+      <div class="row"><button class="btn ghost" id="bkExport">Copiar backup</button><span class="saved" id="bkMsg" role="status"></span></div>
+      <label class="label" for="bkText">Colar backup para importar</label>
+      <textarea id="bkText" rows="4" placeholder="Cole aqui o texto do backup"></textarea>
+      <div class="row"><button class="btn" id="bkImport">Importar</button><span class="saved" id="bkImpMsg" role="status"></span></div>
+      <p class="muted" style="font-size:.82rem">A importação junta os dados: dias que existirem nos dois lugares ficam com a versão do backup.</p>
+    </div>
+  </section>
+
+  <footer>Feito para a Larissa · revisamos o plano a cada fase</footer>
+</main>
+
+<script>
+(function(){
+/* Exercícios: [nome, séries × reps, id da carga, como fazer] */
+const EX={
+ goblet:["Agachamento goblet","3 × 10","agach","Halter em pé na frente do peito. Desça como se fosse sentar, joelhos na direção dos pés, costas retas."],
+ sumo:["Agachamento sumô","3 × 12","sumo","Pés mais abertos que o quadril e pontas para fora. Desça com o peso entre as pernas, tronco alto."],
+ stiff:["Stiff","3 × 10","stiff","Joelhos levemente dobrados. Leve o quadril para trás com as costas retas até sentir o posterior da coxa; suba apertando o glúteo."],
+ stiffu:["Stiff unilateral","3 × 8 cada perna","stiffu","Um halter, apoio numa perna só. A outra perna vai para trás enquanto o tronco desce reto. Segure no banco se precisar."],
+ thrust:["Hip thrust no banco","3 × 12","ponte","Costas apoiadas na borda do banco, barra ou anilha sobre o quadril. Suba até o tronco ficar reto e segure 1 s apertando o glúteo."],
+ bulgaro:["Agachamento búlgaro","3 × 8 cada perna","bulgaro","Pé de trás apoiado no banco. Desça reto; o joelho da frente acompanha a direção do pé."],
+ stepup:["Step-up no banco","3 × 10 cada perna","stepup","Halteres nas mãos. Suba no banco empurrando pelo calcanhar da perna de cima e desça devagar."],
+ extensao:["Extensão de joelho no banco","2 × 12","extensao","Sentada, com tornozeleira ou peso. Estenda a perna até em cima e desça devagar, em 2 a 3 s."],
+ flexao:["Flexão de perna no banco","2 × 12","flexao","Deitada de bruços com tornozeleira. Traga o calcanhar em direção ao glúteo e desça devagar."],
+ pant:["Panturrilha em pé","3 × 15",null,"Na ponta de um degrau, suba o mais alto que puder e desça até alongar. Fica mais difícil com uma perna só."],
+ supino:["Supino com halteres no banco","3 × 10","supino","Deitada no banco. Desça os halteres até a altura do peito, cotovelos a uns 45° do corpo, e empurre para cima."],
+ flexbr:["Flexão de braço inclinada","3 × 8–12",null,"Mãos no banco, corpo reto da cabeça ao calcanhar. Desça o peito até o banco. Quando ficar fácil, faça no chão."],
+ remadaa:["Remada apoiada no banco","3 × 10 cada lado","remada","Um joelho e uma mão no banco. Puxe o halter até o quadril, sem girar o tronco."],
+ remadab:["Remada curvada com barra","3 × 10","remada","Tronco inclinado a 45°, costas retas. Puxe a barra até o umbigo, apertando as escápulas."],
+ puxada:["Puxada com elástico na barra fixa","3 × 12",null,"Elástico preso na barra. Puxe até o queixo, levando os cotovelos para baixo e para trás."],
+ ombro:["Desenvolvimento de ombro sentada","3 × 10","ombro","Halteres na altura das orelhas. Empurre para cima sem arquear a lombar."],
+ lateral:["Elevação lateral","2 × 12","lateral","Braços levemente dobrados. Levante os halteres até a altura dos ombros e desça devagar."],
+ rosca:["Rosca bíceps","2 × 12","rosca","Cotovelos colados ao corpo. Suba e desça devagar, sem balançar."],
+ triceps:["Tríceps francês","2 × 12","triceps","Um halter com as duas mãos atrás da cabeça. Estenda os braços para cima mantendo os cotovelos fechados."],
+ prancha:["Prancha","3 × 30 s",null,"Antebraços no chão, corpo reto, abdômen e glúteo firmes. Respire normalmente."],
+ deadbug:["Dead bug","3 × 8 cada lado",null,"Deitada, braços para cima e joelhos a 90°. Estenda braço e perna opostos sem tirar a lombar do chão."]
+};
+const X=(id,series)=>{const e=EX[id].slice();if(series)e[1]=series;return e};
+const DESC="Descanse 60–90 s entre as séries.";
+const FORCA_RUN1={t:"Força 1: corpo todo",tipo:"forca",d:"30 min. "+DESC,ex:[X("goblet"),X("thrust","3 × 10"),X("remadaa"),X("supino"),X("prancha","3 × 40 s")]};
+const FORCA_RUN2={t:"Força 2: corpo todo",tipo:"forca",d:"30 min. "+DESC,ex:[X("bulgaro"),X("stiff"),X("ombro"),X("puxada"),X("pant","3 × 12 cada perna")]};
+const INVERNO=[
+   {t:"Inferior A: pernas e glúteos",tipo:"forca",d:"35 min. "+DESC,ex:[X("goblet","4 × 8–10"),X("stiff","4 × 8–10"),X("bulgaro"),X("thrust"),X("pant")]},
+   {t:"Superior A: empurrar e puxar",tipo:"forca",d:"30 min. "+DESC,ex:[X("supino","4 × 8–10"),X("remadab","4 × 8–10"),X("ombro"),X("puxada"),X("prancha","3 × 40 s")]},
+   {t:"Inferior B: glúteos e posterior",tipo:"forca",d:"35 min. "+DESC,ex:[X("sumo","3 × 12"),X("stiffu"),X("stepup"),X("thrust","3 × 15"),X("extensao","2 × 15")]},
+   {t:"Superior B: braços, ombros e core",tipo:"forca",d:"30 min. "+DESC,ex:[X("flexbr"),X("remadaa"),X("lateral","3 × 12"),X("rosca","3 × 12"),X("triceps","3 × 12"),X("deadbug")]}];
+const FASES=[
+ {id:1,nome:"Retomada",ini:"2026-11-15",fim:"2026-11-29",minimo:3,meta:4,agua:"1,5 L por dia",
+  foco:"Voltar a ter rotina. Treinos curtos e fáceis: a meta é aparecer, não se cansar.",
+  treinos:[
+   {t:"Força A: pernas e glúteos",tipo:"forca",d:"20 min. "+DESC,ex:[X("goblet"),X("stiff"),X("thrust"),X("extensao")]},
+   {t:"Bici leve",tipo:"bici",d:"20–25 min, nível 4 a 6. Ritmo em que dá para conversar."},
+   {t:"Força B: parte de cima e abdômen",tipo:"forca",d:"20 min. "+DESC,ex:[X("supino"),X("remadaa"),X("ombro","2 × 10"),X("prancha","3 × 20–30 s")]},
+   {t:"Bici ou escada",tipo:"bici",d:"20–30 min de bici no ritmo que quiser, ou 15 min de stepper (1 min forte, 1 min leve). Passeio longo com o cachorro também vale."}],
+  bonus:"Alongamento ou mobilidade 15 min, ou mais uma bici leve.",
+  agua_dicas:["Uma garrafa de 750 mL na mesa de manhã e outra à tarde.","Um copo cheio cada vez que voltar do passeio com o cachorro.","Chá quente sem açúcar conta. No frio ajuda muito."]},
+ {id:2,nome:"Construção",ini:"2026-11-30",fim:"2026-12-20",minimo:3,meta:4,agua:"1,8 a 2 L por dia",
+  foco:"Três treinos de força por semana, alternando A e B, para cada músculo trabalhar mais vezes. A bici com blocos cuida do cardio.",
+  treinos:[
+   {t:"Força A: pernas e glúteos",tipo:"forca",d:"30–35 min. "+DESC,ex:[X("goblet"),X("stiff"),X("bulgaro"),X("thrust"),X("extensao"),X("pant")]},
+   {t:"Força B: parte de cima e abdômen",tipo:"forca",d:"30 min. "+DESC,ex:[X("supino"),X("remadab"),X("puxada"),X("ombro"),X("rosca"),X("triceps"),X("prancha")]},
+   {t:"Bici com blocos",tipo:"bici",d:"30 min: 5 min leve, depois 6 × (2 min forte + 2 min leve), 5 min leve."}],
+  rot:[[0,1,2,0],[1,0,2,1]],
+  bonus:"Bici leve 30–40 min, ou negativas na barra fixa: suba com ajuda do banco e desça devagar, 3 × 3. É o caminho para a primeira barra sozinha.",
+  agua_dicas:["Mantenha as duas garrafas e acrescente um copo em cada refeição.","Nos dias presenciais, leve a garrafa cheia e volte com ela vazia."]},
+ {id:3,nome:"Festas",ini:"2026-12-21",fim:"2027-01-06",minimo:2,meta:3,agua:"1,5 L por dia",
+  foco:"Manter o hábito vivo. Comer com prazer no Natal e no Ano Novo, sem compensar depois.",
+  treinos:[
+   {t:"Força A curta",tipo:"forca",d:"15 min, 2 séries de cada.",ex:[X("goblet","2 × 12"),X("stiff","2 × 10"),X("thrust","2 × 12")]},
+   {t:"Bici 25–30 min",tipo:"bici",d:"Ritmo confortável, pode ser vendo uma série."},
+   {t:"Força B curta",tipo:"forca",d:"15 min, 2 séries de cada.",ex:[X("supino","2 × 10"),X("remadaa","2 × 10"),X("prancha","2 × 30 s")]}],
+  bonus:"Qualquer movimento extra: passeio longo, dança, bici leve.",
+  agua_dicas:["Nos dias de festa, um copo de água entre as bebidas."]},
+ {id:4,nome:"Checkpoint",ini:"2027-01-07",fim:"2027-01-12",minimo:2,meta:3,agua:"1,5 L por dia",
+  foco:"Pesagem e medidas numa manhã em jejum. Os treinos seguem os da Construção.",
+  treinos:[
+   {t:"Força A: pernas e glúteos",tipo:"forca",d:"30 min. "+DESC,ex:[X("goblet"),X("stiff"),X("bulgaro"),X("thrust")]},
+   {t:"Força B: parte de cima e abdômen",tipo:"forca",d:"30 min. "+DESC,ex:[X("supino"),X("remadab"),X("puxada"),X("ombro"),X("prancha")]},
+   {t:"Bici com blocos",tipo:"bici",d:"30 min: 5 min leve, depois 6 × (2 min forte + 2 min leve), 5 min leve."}],
+  bonus:"",agua_dicas:[]},
+ {id:5,nome:"Força de inverno",ini:"2027-01-13",fim:"2027-02-28",minimo:3,meta:4,agua:"2 L por dia",
+  foco:"O bloco principal para ganhar músculo. Quatro treinos de força, pernas e parte de cima duas vezes por semana cada. Na última semana de fevereiro, faça tudo com metade das séries para o corpo recuperar.",
+  treinos:INVERNO,
+  bonus:"Bici com blocos 25–30 min, ou 15 min de bici leve depois de um treino de força.",
+  agua_dicas:["Garrafa ao lado do computador nos dias em casa.","Um copo grande depois de cada treino."]},
+ {id:6,nome:"Volta à corrida",ini:"2027-03-01",fim:"2027-04-30",minimo:3,meta:4,agua:"2 L por dia",
+  foco:"Voltar a correr sem pressa e manter a força. Aumente o tempo de corrida no máximo 10% por semana, para os joelhos se adaptarem.",
+  treinos:[
+   {t:"Corrida leve",tipo:"corrida",d:"Comece com 20 min em ritmo de conversa (pode alternar 4 min correndo e 1 min caminhando). A cada 2 semanas, mais 5 min, até 35 min seguidos. Com o ar ruim, troque por bici."},
+   FORCA_RUN1,
+   {t:"Corrida com variação",tipo:"corrida",d:"25–30 min: 10 min leve, depois 5 × (1 min mais rápido + 2 min trote), e termine leve."},
+   FORCA_RUN2],
+  bonus:"Bici leve 30 min, ou repetir um treino de força.",
+  agua_dicas:["Leve água nas corridas de mais de 30 min."]},
+ {id:7,nome:"Temporada de corrida",ini:"2027-05-01",fim:"2027-09-30",minimo:3,meta:5,agua:"2 a 2,5 L por dia, mais nos dias quentes",
+  foco:"A época de correr mais longe. Três corridas e dois treinos de força por semana. No verão, corra cedo ou no fim da tarde.",
+  treinos:[
+   {t:"Corrida leve",tipo:"corrida",d:"30–40 min em ritmo de conversa."},
+   FORCA_RUN1,
+   {t:"Intervalos",tipo:"corrida",d:"10 min leve, 6 × (2 min rápido + 2 min trote), 5 min leve."},
+   FORCA_RUN2,
+   {t:"Corrida longa",tipo:"corrida",d:"Comece em 40 min e aumente 5 min por semana até 60–70 min, em ritmo confortável. A cada 4 semanas, faça uma longa mais curta para recuperar."}],
+  bonus:"Bici leve ou caminhada na montanha.",
+  agua_dicas:["Beba um copo antes de sair para correr.","Nos dias de calor, leve garrafa em qualquer treino ao ar livre."]},
+ {id:8,nome:"Outono",ini:"2027-10-01",fim:"2027-10-31",minimo:3,meta:4,agua:"2 L por dia",
+  foco:"Manter a corrida enquanto o tempo deixa e preparar a volta da força de inverno.",
+  treinos:[
+   {t:"Corrida leve",tipo:"corrida",d:"30–40 min em ritmo de conversa. Com frio ou fumaça, troque por bici."},
+   FORCA_RUN1,
+   {t:"Corrida longa",tipo:"corrida",d:"45–60 min em ritmo confortável."},
+   FORCA_RUN2],
+  bonus:"Bici com blocos ou caminhada na montanha.",agua_dicas:[]},
+ {id:9,nome:"Novo inverno",ini:"2027-11-01",fim:"2028-02-29",minimo:3,meta:4,agua:"2 L por dia",
+  foco:"Volta ao bloco de força, partindo das cargas que você já tem. Antes de começar, revisamos juntas o ano e ajustamos os treinos.",
+  treinos:INVERNO,
+  bonus:"Bici com blocos 25–30 min.",agua_dicas:[]}
+];
+const WD=["dom","seg","ter","qua","qui","sex","sáb"];
+const WDL=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+const MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const MESL=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const CHECK="2027-01-07";
+
+const pad=n=>String(n).padStart(2,"0");
+const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=k=>{const[a,b,c]=k.split("-").map(Number);return new Date(a,b-1,c)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const w=(x.getDay()+6)%7;return addD(x,-w)};
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const faseDe=k=>FASES.find(f=>k>=f.ini&&k<=f.fim)||(k<FASES[0].ini?FASES[0]:FASES[FASES.length-1]);
+const $=id=>document.getElementById(id);
+
+const CARGAS=[{id:"agach",n:"Agachamento goblet",s:"peso do halter",inc:2},{id:"sumo",n:"Agachamento sumô",inc:2,ini:6},{id:"stiff",n:"Stiff",inc:2},{id:"stiffu",n:"Stiff unilateral",s:"peso do halter",inc:1},{id:"bulgaro",n:"Búlgaro",s:"peso por halter",inc:1},{id:"stepup",n:"Step-up no banco",s:"peso por halter",inc:1},{id:"ponte",n:"Hip thrust no banco",inc:2},{id:"extensao",n:"Extensão de joelho no banco",inc:1},{id:"flexao",n:"Flexão de perna no banco",inc:1},{id:"supino",n:"Supino",s:"peso por halter",inc:1},{id:"remada",n:"Remada",s:"peso por halter ou barra",inc:1},{id:"ombro",n:"Desenvolvimento de ombro",s:"peso por halter",inc:1},{id:"lateral",n:"Elevação lateral",s:"peso por halter",inc:1},{id:"rosca",n:"Rosca bíceps",s:"peso por halter",inc:1},{id:"triceps",n:"Tríceps francês",inc:1}];
+let dias={}, medidas=[], config={presencial:[],meses:{},excecoes:{}}, cargas={}, testes={};
+let sel=key(today()), wkStart=monday(today());
+let form={};
+let db=null, local=false;
+
+/* ---------- storage ---------- */
+function lsGet(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def}catch(e){return def}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+async function saveDia(k,data){
+  if(db){await db.collection("dias").doc(k).set(data)}
+  else{dias[k]=data;lsSet("dias",dias);renderAll()}
+}
+async function saveMedida(k,data){
+  if(db){await db.collection("medidas").doc(k).set(data)}
+  else{const i=medidas.findIndex(m=>m.id===k);const row={id:k,...data};if(i>=0)medidas[i]=row;else medidas.push(row);lsSet("medidas",medidas);renderAll()}
+}
+async function saveConfig(c){
+  if(db){await db.doc("config/geral").set(c)}
+  else{config=c;lsSet("config",c);renderAll()}
+}
+
+/* ---------- render ---------- */
+function renderHeader(){
+  const k=key(today()), f=faseDe(k);
+  const widths=FASES.map(x=>x.id);
+  const ci=Math.max(0,FASES.indexOf(f)), win=FASES.slice(Math.max(0,ci-1),ci+3);
+  const cols=win.map(x=>Math.sqrt((parse(x.fim)-parse(x.ini))/864e5+1).toFixed(2)+"fr").join(" ");
+  $("phbars").style.gridTemplateColumns=cols; $("phnames").style.gridTemplateColumns=cols;
+  $("phbars").innerHTML=win.map(x=>`<div class="ph ${k>x.fim?"done":(k>=x.ini?"now":"")}"></div>`).join("");
+  $("phnames").innerHTML=win.map(x=>`<span class="${x.id===f.id?"cur":""}">${x.nome}</span>`).join("");
+  $("stFase").textContent=f.id+". "+f.nome;
+  const dd=Math.round((parse(CHECK)-today())/864e5);
+  if(dd>0){$("stCheckL").textContent="Até a pesagem";$("stCheck").textContent=dd+" dias"}
+  else{const nx=FASES[ci+1];$("stCheckL").textContent=nx?"Próxima fase: "+nx.nome:"Próxima fase";$("stCheck").textContent=nx?Math.round((parse(nx.ini)-today())/864e5)+" dias":"—"}
+  // streak: dias seguidos marcados, contando de hoje (ou ontem se hoje ainda não foi marcado)
+  let d=today(); if(!dias[key(d)]) d=addD(d,-1);
+  let s=0; while(dias[key(d)]){s++;d=addD(d,-1)}
+  $("stStreak").textContent=s;
+}
+const ym=d=>d.getFullYear()+"-"+pad(d.getMonth()+1);
+function presDays(d){const m=config.meses&&config.meses[ym(d)];return m||config.presencial||[]}
+function baseKind(d){if(presDays(d).includes(d.getDay()))return "presencial";return (d.getDay()===0||d.getDay()===6)?"fimdesemana":"casa"}
+function kind(d){const e=config.excecoes&&config.excecoes[key(d)];return e||baseKind(d)}
+function isPres(d){return kind(d)==="presencial"}
+const KLAB={presencial:"Presencial",casa:"Teletrabalho",fimdesemana:"Fim de semana",folga:"Folga ou feriado"};
+async function saveCarga(id,data){
+  if(db){await db.collection("cargas").doc(id).set(data)}
+  else{cargas[id]=data;lsSet("cargas",cargas);renderCargas()}
+}
+function renderCargas(){
+  $("cargas").innerHTML=CARGAS.map(c=>{const v=cargas[c.id];const kg=v&&typeof v.kg==="number"?v.kg:(c.ini??"");
+    const msg=v&&v.msg?`<small>${v.msg}</small>`:(c.s?`<small>${c.s}</small>`:"");
+    return `<div class="cg"><div><b>${c.n}</b>${msg}</div><input type="number" id="cg-${c.id}" data-cg="${c.id}" step="0.5" inputmode="decimal" placeholder="kg" value="${kg}" aria-label="${c.n} em kg"><button class="swap" data-easy="${c.id}">Ficou fácil</button></div>`}).join("");
+}
+function weekDocs(start){const r=[];for(let i=0;i<7;i++){const d=addD(start,i);r.push({d,k:key(d),v:dias[key(d)]})}return r}
+const isTr=v=>v&&(v.treino==="feito"||v.treino==="bonus");
+/* Distribui os treinos que faltam na semana pelos dias livres: primeiro dias em casa/folga, depois fim de semana, e só então dias presenciais (versão curta). */
+function planWeek(start){
+  const docs=weekDocs(start), tk=key(today()), plan={};
+  const f=faseDe(key(start)>=FASES[0].ini?key(start):FASES[0].ini);
+  const done=docs.filter(x=>isTr(x.v)).length;
+  let falta=Math.max(0,f.meta-done);
+  const open=docs.filter(x=>x.k>=tk&&!x.v);
+  const rank=x=>{const kd=kind(x.d);return kd==="presencial"?2:(kd==="fimdesemana"?1:0)};
+  const cands=[...open].sort((a,b)=>rank(a)-rank(b)||(a.k<b.k?-1:1)).slice(0,falta).sort((a,b)=>a.k<b.k?-1:1);
+  const wn=Math.round((start-parse("2026-11-16"))/(7*864e5)), ord=f.rot?f.rot[((wn%2)+2)%2]:f.treinos.map((_,i)=>i);
+  let idx=done;
+  docs.forEach(x=>{
+    const kd=kind(x.d);
+    if(x.v){plan[x.k]={tipo:"marcado"};return}
+    if(x.k<tk){plan[x.k]={tipo:"vazio"};return}
+    if(cands.includes(x)){const t=f.treinos[ord[idx%ord.length]];idx++;plan[x.k]={tipo:"treino",t,curto:kd==="presencial"};return}
+    if(kd==="presencial") plan[x.k]={tipo:"ativo"};
+    else if(kd==="fimdesemana"||kd==="folga") plan[x.k]={tipo:cands.length>=falta?"bonus":"descanso"};
+    else plan[x.k]={tipo:"descanso"};
+  });
+  return {plan,f};
+}
+function cargaTxt(id){if(!id)return "peso do corpo";const v=cargas[id];const c=CARGAS.find(x=>x.id===id);const kg=v&&typeof v.kg==="number"?v.kg:(c&&c.ini);return kg!=null&&kg!==""?String(kg).replace(".",",")+" kg":"anote o peso em Minhas cargas"}
+function treinoHTML(t,curto){
+  if(t.tipo!=="forca") return `<b>${curto?"Versão curta: ":""}${t.t}</b><span class="muted">${curto?"15–20 min, só se sobrar energia à noite.":t.d}</span>`;
+  const ex=curto?t.ex.slice(0,3):t.ex;
+  return `<b>${curto?"Versão curta: ":""}${t.t}</b><span class="muted">${curto?"Só os 3 primeiros exercícios, 2 séries.":t.d}</span>
+   <ol class="wo">${ex.map(e=>`<li><span>${e[0]}</span><span class="num">${e[1]}</span><span class="kg">${cargaTxt(e[2])}</span>${e[3]?`<span class="cue">${e[3]}</span>`:""}</li>`).join("")}</ol>`;
+}
+function suggestion(k){
+  const d=parse(k), f=faseDe(k);
+  if(f.id===4) return `<b>Semana do checkpoint</b><span class="muted">Pese-se e tire as medidas numa manhã em jejum. Depois me conte no chat.</span>`;
+  const {plan}=planWeek(monday(d)), p=plan[k];
+  if(p.tipo==="marcado"){const v=dias[k];return `<b>Dia marcado</b><span class="muted">${v.treino==="feito"||v.treino==="bonus"?"Treino feito. Bom trabalho.":(v.treino==="naodeu"?"Não deu hoje. A semana se reorganiza sozinha.":"Descanso registrado.")}</span>`}
+  if(p.tipo==="vazio") return `<b>Dia sem marcação</b><span class="muted">Se lembrar o que fez, marque abaixo.</span>`;
+  if(p.tipo==="treino") return (k===RESTART?`<span class="label">Domingo do recomeço</span>`:`<span class="label">Treino de hoje</span>`)+treinoHTML(p.t,p.curto)+(k>=START&&k===key(today())?(()=>{const w=rewardWeeks().slice(-1)[0];return w&&!w.ok?`<span class="muted" style="font-size:.85rem">Com este treino, faltam ${Math.max(0,w.min-w.tr-1)} para a recompensa da semana.</span>`:""})():"")+(p.t.tipo===testeTipo(ym(d))&&!p.curto&&!testes[ym(d)]&&k===key(today())?`<span class="muted" style="font-size:.85rem">O teste do mês ainda não foi feito: hoje pode ser ele.</span>`:"");
+  if(p.tipo==="ativo") return `<b>Dia presencial: sem treino</b><span class="muted">O deslocamento já conta como movimento. Leve a garrafa de água.</span>`;
+  if(p.tipo==="bonus") return `<b>Mínimo garantido: dia livre</b><span class="muted">Descanse ou, se quiser, faça o bônus: ${f.bonus}</span>`;
+  return `<b>Descanso</b><span class="muted">Os treinos da semana estão distribuídos nos outros dias. Aproveite o passeio com o cachorro.</span>`;
+}
+function renderWeekPlan(){
+  const {plan}=planWeek(wkStart);
+  const lab=p=>p.tipo==="treino"?(p.curto?"Curto: ":"")+p.t.t:({marcado:"",vazio:"",ativo:"Presencial, sem treino",bonus:"Livre ou bônus",descanso:"Descanso"}[p.tipo]);
+  const rows=weekDocs(wkStart).filter(x=>plan[x.k].tipo!=="marcado"&&plan[x.k].tipo!=="vazio");
+  $("weekPlan").innerHTML=rows.length?`<span class="label">Daqui até domingo</span>`+rows.map(x=>`<div class="wp ${plan[x.k].tipo}"><span>${WD[x.d.getDay()]} ${x.d.getDate()}</span><span>${lab(plan[x.k])}</span></div>`).join(""):"";
+}
+function renderToday(){
+  const d=parse(sel), isToday=sel===key(today());
+  $("selLabel").textContent=isToday?"Hoje":(sel<key(today())?"Editando dia anterior":"Dia futuro");
+  $("hojeT").textContent=WDL[d.getDay()]+", "+d.getDate()+" de "+MESL[d.getMonth()];
+  const kd=kind(d);
+  const dt=$("dayType"); dt.textContent=KLAB[kd]; dt.className="daytype"+(kd==="presencial"?"":" casa");
+  $("kindPick").querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.kd===kd||(kd==="fimdesemana"&&c.dataset.kd==="casa"&&false))));
+  $("sugg").innerHTML=suggestion(sel);
+  form=Object.assign({treino:"",tipo:"",agua:"",dia:"",menst:"",joelho:"",nota:""},dias[sel]||{});
+  document.querySelectorAll(".chips[data-f]").forEach(g=>{
+    const f=g.dataset.f; g.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(form[f]===c.dataset.v)));
+  });
+  $("qTipo").hidden=!(form.treino==="feito"||form.treino==="bonus");
+  $("nota").value=form.nota||"";
+  $("saveDay").textContent=dias[sel]?"Atualizar o dia":"Marcar o dia";
+  $("saveDay").disabled=sel>key(today());
+}
+function renderWeek(){
+  const docs=weekDocs(wkStart), tk=key(today());
+  const end=addD(wkStart,6);
+  $("semT").textContent=wkStart.getDate()+" "+MES[wkStart.getMonth()]+" – "+end.getDate()+" "+MES[end.getMonth()];
+  $("week").innerHTML=docs.map(x=>{
+    const v=x.v||{}, t=v.treino||"";
+    const sym={feito:"✓",bonus:"+",descanso:"",naodeu:"–"}[t]||"";
+    return `<button class="day ${x.k===sel?"sel":""} ${x.k>tk?"future":""}" data-k="${x.k}" aria-label="${WDL[x.d.getDay()]} ${x.d.getDate()}">
+      <span class="dw">${WD[x.d.getDay()]}</span><span class="dn num">${x.d.getDate()}</span>
+      <span class="dot ${t}">${sym}</span><span class="drop ${v.agua||""}"></span><span class="mn ${v.menst==="sim"?"on":""}"></span><span class="pd">${isPres(x.d)?"P":""}</span></button>`;
+  }).join("");
+  const f=faseDe(key(wkStart)>=FASES[0].ini?key(wkStart):FASES[0].ini);
+  const tr=docs.filter(x=>x.v&&(x.v.treino==="feito"||x.v.treino==="bonus")).length;
+  const ag=docs.filter(x=>x.v&&x.v.agua==="sim").length;
+  const marc=docs.filter(x=>x.v).length;
+  $("wTreinos").textContent=tr+" de "+f.minimo+" (meta "+f.meta+")";
+  $("wTreinosBar").style.width=Math.min(100,tr/f.minimo*100)+"%";
+  $("wAgua").textContent=ag+" de 7";
+  $("wAguaBar").style.width=(ag/7*100)+"%";
+  const past=docs.filter(x=>x.k<=tk).length;
+  let note="";
+  if(past===0) note="Semana ainda não começou.";
+  else if(tr>=f.meta) note="Meta da semana cumprida.";
+  else if(tr>=f.minimo) note="Mínimo cumprido. Mais "+(f.meta-tr)+" treino(s) para a meta de "+f.meta+".";
+  else note=marc+" de "+past+" dias marcados até agora. Faltam "+(f.minimo-tr)+" treino(s) para o mínimo da fase "+f.nome+".";
+  $("wNote").textContent=note;
+  renderWeekPlan();
+  renderCycle();
+  renderCal();
+  renderRewards();
+  const pm=presDays(wkStart);
+  $("lPres").textContent="Dias presenciais em "+MESL[wkStart.getMonth()];
+  $("presPick").innerHTML=[1,2,3,4,5].map(i=>`<button class="chip" data-wd="${i}" aria-pressed="${pm.includes(i)}">${WDL[i]}</button>`).join("")+
+    (config.meses&&config.meses[ym(wkStart)]?"":`<span class="muted" style="font-size:.85rem;align-self:center">Ainda não definidos para este mês.</span>`);
+}
+function phaseHTML(f,full){
+  return `<div class="label">Fase ${f.id} · ${fmtR(f.ini,f.fim)}</div><h3>${f.nome}</h3><p>${f.foco}</p>
+  <div class="label">Meta: ${f.meta} treinos por semana (mínimo ${f.minimo}) · água ${f.agua}</div>
+  <ol class="plan">${f.treinos.map((t,i)=>`<li><span class="n">${i+1}</span><div><b>${t.t}</b><br><span class="muted">${t.ex?t.ex.map(e=>e[0]+" "+e[1]).join(" · "):t.d}</span></div></li>`).join("")}</ol>
+  ${f.bonus?`<p><b>Bônus:</b> <span class="muted">${f.bonus}</span></p>`:""}
+  ${full&&f.agua_dicas.length?`<div class="label">Estratégia de água</div><ul class="tips">${f.agua_dicas.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
+  ${full?`<p class="muted" style="font-size:.85rem">A página distribui os treinos nos seus dias em casa. Se não der num dia, ela reorganiza o resto da semana.</p>`:""}`;
+}
+function fmtR(a,b){const x=parse(a),y=parse(b);return x.getDate()+" "+MES[x.getMonth()]+" – "+y.getDate()+" "+MES[y.getMonth()]}
+function renderPlan(){
+  const f=faseDe(key(today()));
+  $("planCard").innerHTML=phaseHTML(f,true);
+  $("otherPhases").innerHTML=FASES.filter(x=>x.id!==f.id).map(x=>`<div class="card">${phaseHTML(x,false)}</div>`).join("");
+}
+function renderMed(){
+  const rows=[...medidas].sort((a,b)=>a.id<b.id?-1:1);
+  const c=v=>v==null||v===""?"—":String(v).replace(".",",");
+  $("mtable").innerHTML=`<thead><tr><th>Data</th><th>Cintura</th><th>Quadril</th><th>Coxa D</th><th>Coxa E</th><th>Braço</th></tr></thead><tbody>`+
+   (rows.length?rows.map(r=>{const d=parse(r.id);const lab=r.rotulo||(d.getDate()+" "+MES[d.getMonth()]+" "+String(d.getFullYear()).slice(2));
+    return `<tr title="${(r.obs||"").replace(/"/g,"&quot;")}"><td>${lab}</td><td>${c(r.cintura)}</td><td>${c(r.quadril)}</td><td>${c(r.coxaD)}</td><td>${c(r.coxaE)}</td><td>${r.braco_duvida?`<span class="warn">${c(r.braco)}*</span>`:c(r.braco)}</td></tr>`}).join("")
+    :`<tr><td colspan="6" class="muted">Nenhuma medição ainda. Registre a primeira abaixo.</td></tr>`)+`</tbody>`;
+  const pts=rows.filter(r=>typeof r.cintura==="number").map(r=>({t:parse(r.id).getTime(),v:r.cintura,id:r.id}));
+  const el=$("chart");
+  if(pts.length<2){el.innerHTML=`<p class="muted">O gráfico da cintura aparece a partir de duas medições.</p>`;return}
+  const W=340,H=150,L=34,R=14,T=14,B=26;
+  const t0=pts[0].t,t1=pts[pts.length-1].t;
+  let vmin=Math.floor(Math.min(...pts.map(p=>p.v))-1), vmax=Math.ceil(Math.max(...pts.map(p=>p.v))+1);
+  const x=t=>L+(t1===t0?0:(t-t0)/(t1-t0))*(W-L-R), y=v=>T+(vmax-v)/(vmax-vmin)*(H-T-B);
+  const step=(vmax-vmin)>8?2:1; let grid="";
+  for(let v=vmin;v<=vmax;v+=step){grid+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`}
+  const path=pts.map((p,i)=>(i?"L":"M")+x(p.t).toFixed(1)+" "+y(p.v).toFixed(1)).join(" ");
+  const area=path+` L${x(t1).toFixed(1)} ${H-B} L${x(t0).toFixed(1)} ${H-B} Z`;
+  const labs=pts.map((p,i)=>{const d=parse(p.id);const anchor=i===0?"start":(i===pts.length-1?"end":"middle");return `<text x="${x(p.t)}" y="${H-8}" text-anchor="${anchor}">${d.getDate()}/${d.getMonth()+1}</text>`}).join("");
+  const last=pts[pts.length-1];
+  el.innerHTML=`<div class="label">Cintura (cm)</div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Cintura de ${pts[0].v} para ${last.v} cm">${grid}
+   <path d="${area}" fill="var(--accent)" fill-opacity=".1"/><path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round"/>
+   ${pts.map(p=>`<circle cx="${x(p.t)}" cy="${y(p.v)}" r="${p===last?5:3}" fill="${p===last?"var(--accent)":"var(--surface)"}" stroke="var(--accent)" stroke-width="2"/>`).join("")}${labs}</svg>`;
+}
+
+
+/* ---------- ciclo ---------- */
+function cycleStarts(){
+  const ks=Object.keys(dias).filter(k=>dias[k].menst==="sim").sort();
+  return ks.filter(k=>{const prev=key(addD(parse(k),-1));const prev2=key(addD(parse(k),-2));return !(dias[prev]&&dias[prev].menst==="sim")&&!(dias[prev2]&&dias[prev2].menst==="sim")});
+}
+function fmtD(k){const d=parse(k);return d.getDate()+" "+MES[d.getMonth()]}
+function renderCycle(){
+  const st=cycleStarts(), tk=key(today());
+  $("medMenst").hidden=!(dias[tk]&&dias[tk].menst==="sim");
+  if(!st.length){$("cycleCard").innerHTML=`<div class="stat"><span class="label">Ciclo</span><span class="muted">Marque "Estou menstruada hoje" nos dias de menstruação. Depois de dois ciclos, a página estima o próximo.</span></div>`;return}
+  const last=st[st.length-1], dia=Math.round((today()-parse(last))/864e5)+1;
+  const gaps=[];for(let i=1;i<st.length;i++)gaps.push(Math.round((parse(st[i])-parse(st[i-1]))/864e5));
+  let prev="";
+  if(gaps.length){const m=Math.round(gaps.reduce((a,b)=>a+b,0)/gaps.length);prev=`<div class="stat"><span class="label">Próxima prevista</span><b class="num" style="font-size:1.1rem">~ ${fmtD(key(addD(parse(last),m)))}</b><span class="muted" style="font-size:.8rem">ciclo médio de ${m} dias (${gaps.length} ${gaps.length>1?"ciclos":"ciclo"})</span></div>`}
+  else prev=`<div class="stat"><span class="label">Próxima prevista</span><span class="muted" style="font-size:.85rem">Aparece depois do segundo início marcado.</span></div>`;
+  $("cycleCard").innerHTML=`<div class="stat"><span class="label">Último início</span><b class="num" style="font-size:1.1rem">${fmtD(last)}</b></div><div class="stat"><span class="label">Dia do ciclo</span><b class="num" style="font-size:1.1rem">${dia}</b></div>${prev}`;
+}
+
+/* ---------- teste do mês ---------- */
+const testeTipo=ymk=>ymk>="2027-03"?"corrida":"bici";
+const TESTE={
+ bici:{nome:"Teste de bici",como:"5 min de aquecimento leve. Depois, 20 min sempre no nível 6, o mais rápido que conseguir manter de forma constante. Anote os km que a tela mostra ao final dos 20 min. Use sempre o mesmo nível para poder comparar."},
+ corrida:{nome:"Teste de corrida",como:"5 min de caminhada para aquecer. Depois, 20 min correndo no ritmo mais rápido que consegue manter sem parar. Anote a distância do app. Só em dia de ar limpo; se não der, faça o teste de bici."}
+};
+const MESN=k=>MESL[Number(k.slice(5,7))-1];
+async function saveTeste(id,data){
+  if(db){await db.collection("testes").doc(id).set(data)}
+  else{testes[id]=data;lsSet("testes",testes);renderTeste()}
+}
+function testChart(pts,unit){
+  if(pts.length<2) return `<p class="muted" style="font-size:.85rem">O gráfico aparece a partir do segundo teste.</p>`;
+  const W=340,H=140,L=34,R=14,T=14,B=26;
+  let vmin=Math.min(...pts.map(p=>p.v)),vmax=Math.max(...pts.map(p=>p.v));const pad2=Math.max(.5,(vmax-vmin)*.2);vmin=Math.floor((vmin-pad2)*2)/2;vmax=Math.ceil((vmax+pad2)*2)/2;
+  const x=i=>L+(pts.length===1?0:i/(pts.length-1))*(W-L-R), y=v=>T+(vmax-v)/(vmax-vmin)*(H-T-B);
+  let grid="";const st=(vmax-vmin)/4;for(let i=0;i<=4;i++){const v=vmin+st*i;grid+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${(Math.round(v*10)/10).toString().replace(".",",")}</text>`}
+  const path=pts.map((p,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(p.v).toFixed(1)).join(" ");
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Distância no teste por mês">${grid}<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2.2"/>${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="${i===pts.length-1?5:3}" fill="${i===pts.length-1?"var(--accent)":"var(--surface)"}" stroke="var(--accent)" stroke-width="2"/><text x="${x(i)}" y="${H-8}" text-anchor="${i===0?"start":(i===pts.length-1?"end":"middle")}">${MES[Number(p.id.slice(5,7))-1]}</text>`).join("")}</svg>`;
+}
+function renderTeste(){
+  const m=ym(today()), tp=testeTipo(m), cur=testes[m];
+  const hist=Object.keys(testes).sort().map(k=>({id:k,...testes[k]}));
+  const bici=hist.filter(h=>h.tipo==="bici"&&typeof h.km==="number").map(h=>({id:h.id,v:h.km}));
+  const corr=hist.filter(h=>h.tipo==="corrida"&&typeof h.km==="number").map(h=>({id:h.id,v:h.km}));
+  const prev=(tp==="bici"?bici:corr).filter(p=>p.id<m).slice(-1)[0];
+  let status=cur?`<p class="saved">Teste de ${MESN(m)} feito: ${String(cur.km).replace(".",",")} km${prev?` (mês anterior: ${String(prev.v).replace(".",",")} km)`:""}.</p>`:`<p><b>${TESTE[tp].nome} de ${MESN(m)}: ainda não feito.</b> Ele pode substituir um treino de bici da semana.</p>`;
+  $("testeCard").innerHTML=`${status}<p class="muted">${TESTE[tp].como}</p>
+   <p class="testnote">Até fevereiro o teste é na bici. A partir de março, com a primavera, passa a ser corrida, para chegar ao verão correndo.</p>
+   <details${cur?"":" open"}><summary>${cur?"Corrigir o teste deste mês":"Registrar o teste"}</summary><div class="inner">
+     <div class="tform"><label for="tKm">Distância (km)<input type="number" id="tKm" step="0.01" inputmode="decimal" value="${cur?cur.km:""}"></label>
+     ${tp==="bici"?`<label for="tNivel">Nível<input type="number" id="tNivel" step="1" min="1" max="16" inputmode="numeric" value="${cur?cur.nivel:6}"></label>`:""}</div>
+     <label class="label" for="tObs">Como foi</label><textarea id="tObs" placeholder="Ex.: cansei no fim, dormi mal, estava menstruada…">${cur&&cur.obs?cur.obs:""}</textarea>
+     <div class="row"><button class="btn" id="saveTeste">Salvar teste</button><span class="saved" id="testeMsg" role="status"></span></div>
+   </div></details>
+   ${bici.length?`<div class="label">Bici: km em 20 min</div>${testChart(bici)}`:""}
+   ${corr.length?`<div class="label">Corrida: km em 20 min</div>${testChart(corr)}`:""}`;
+}
+
+
+/* ---------- calendário mensal ---------- */
+let calM=new Date(today().getFullYear(),today().getMonth(),1);
+const completo=v=>v&&(v.treino==="feito"||v.treino==="bonus"||v.treino==="descanso")&&v.agua==="sim";
+function renderCal(){
+  const y=calM.getFullYear(), m=calM.getMonth(), tk=key(today());
+  $("calT").textContent=MESL[m].charAt(0).toUpperCase()+MESL[m].slice(1)+" "+y;
+  const first=new Date(y,m,1), n=new Date(y,m+1,0).getDate(), off=(first.getDay()+6)%7;
+  let h=["seg","ter","qua","qui","sex","sáb","dom"].map(d=>`<div class="hd">${d}</div>`).join("");
+  for(let i=0;i<off;i++) h+=`<span class="cd out"></span>`;
+  let tr=0,marc=0,full=0,agua=0,mn=0,passados=0;
+  for(let dn=1;dn<=n;dn++){
+    const d=new Date(y,m,dn),k=key(d),v=dias[k],fut=k>tk;
+    if(!fut)passados++;
+    if(v){marc++; if(isTr(v))tr++; if(completo(v))full++; if(v.agua==="sim")agua++; if(v.menst==="sim")mn++;}
+    const cls=["cd",v?v.treino:"",completo(v)?"full":"",fut?"future":"",k===tk?"today":""].join(" ");
+    const desc=WDL[d.getDay()]+" "+dn+(v?", "+({feito:"treinou",bonus:"bônus",descanso:"descanso",naodeu:"não deu"}[v.treino]||"")+(completo(v)?", dia completo":"")+(v.menst==="sim"?", menstruada":""):(fut?"":", sem marcação"));
+    h+=`<button class="${cls}" data-k="${k}" aria-label="${desc}" ${fut?"disabled":""}><span class="n">${dn}</span><span class="mb ${v&&v.menst==="sim"?"on":""}"></span></button>`;
+  }
+  $("cal").innerHTML=h;
+  $("mSum").innerHTML=passados?`<div class="stat"><span class="label">Treinos</span><b class="num">${tr}</b></div>
+   <div class="stat"><span class="label">Dias completos</span><b class="num">${full}</b></div>
+   <div class="stat"><span class="label">Dias marcados</span><b class="num">${marc} de ${passados}</b></div>
+   <div class="stat"><span class="label">Água na meta</span><b class="num">${agua}</b></div>
+   ${mn?`<div class="stat"><span class="label">Menstruação</span><b class="num">${mn} ${mn>1?"dias":"dia"}</b></div>`:""}`
+   :`<span class="muted">Este mês ainda não começou.</span>`;
+}
+
+
+/* ---------- recompensas ---------- */
+const START="2026-11-16";      /* primeira semana do desafio (segunda) */
+const RESTART="2026-11-15";    /* domingo do recomeço */
+const DEF_REC={semana:["Churros ou chocolate no domingo, sem culpa","Noite de filme ou série com o marido","Banho longo, máscara facial ou unhas","Manhã sem despertador no fim de semana","Comida chinesa no jantar","Um livro ou episódio só para mim, sem culpa"],
+  grandes:["Roupa ou top de treino novo","Uma garrafa de água bonita","Uma massagem","Tênis de corrida para a primavera"]};
+let semanas={}, premios={}, recCfg=null;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const recs=()=>({semana:(recCfg&&recCfg.semana&&recCfg.semana.length)?recCfg.semana:DEF_REC.semana,grandes:(recCfg&&recCfg.grandes&&recCfg.grandes.length)?recCfg.grandes:DEF_REC.grandes});
+function rewardWeeks(){
+  const out=[];const cur=monday(today());let w=parse(START);
+  while(w<=cur){const k=key(w), f=faseDe(k), tr=weekDocs(w).filter(x=>isTr(x.v)).length, sm=semanas[k]||{};
+    out.push({k,tr,min:f.minimo,meta:f.meta,ok:tr>=f.minimo||!!sm.coringa,top:tr>=f.meta,coringa:!!sm.coringa,cur:k===key(cur),sm});w=addD(w,7)}
+  return out;
+}
+function rewardState(){
+  const ws=rewardWeeks();
+  const ganhos=ws.filter(w=>w.top).length, usados=ws.filter(w=>w.coringa).length;
+  let streak=0;for(let i=ws.length-1;i>=0;i--){const w=ws[i];if(w.cur&&!w.ok)continue;if(w.ok)streak++;else break}
+  let best=0,run=0;ws.forEach(w=>{if(w.ok){run++;best=Math.max(best,run)}else if(!w.cur)run=0});
+  const total=Object.keys(dias).filter(k=>k>=RESTART&&isTr(dias[k])).length;
+  const bt=Object.keys(testes).sort().map(k=>testes[k]).filter(t=>t.tipo==="bici"&&typeof t.km==="number");
+  const melhorou=bt.some((t,i)=>i>0&&t.km>bt[i-1].km);
+  return {ws,coringas:Math.max(0,ganhos-usados),streak,best,total,melhorou};
+}
+const MARCOS=[
+ {id:"recomeco",n:"Recomeço",d:"Treinar no domingo, 15 de novembro.",ok:st=>isTr(dias[RESTART]),r:"semana"},
+ {id:"sem1",n:"Primeira semana cumprida",d:"Bater o mínimo de treinos em uma semana.",ok:st=>st.ws.some(w=>w.tr>=w.min),r:"semana"},
+ {id:"t10",n:"10 treinos",d:"Contando a partir do recomeço.",ok:st=>st.total>=10,r:"semana"},
+ {id:"teste",n:"Melhorou no teste do mês",d:"Mais km que no teste anterior.",ok:st=>st.melhorou,r:"semana"},
+ {id:"s4",n:"4 semanas seguidas",d:"Quatro semanas cumpridas sem quebrar a sequência.",ok:st=>st.best>=4,r:"grandes"},
+ {id:"t25",n:"25 treinos",d:"Mais ou menos um mês e meio de constância.",ok:st=>st.total>=25,r:"grandes"},
+ {id:"t50",n:"50 treinos",d:"O hábito já é seu.",ok:st=>st.total>=50,r:"grandes"}];
+async function saveDoc(col,id,data,store){
+  if(db){await db.collection(col).doc(id).set(data)}
+  else{store[id]=data;lsSet(col,store);renderRewards()}
+}
+function choiceChips(list,attr,id){return `<div class="chips">${list.map((r,i)=>`<button class="chip b" ${attr}="${id}" data-i="${i}" aria-pressed="false">${esc(r)}</button>`).join("")}</div>`}
+function renderRewards(){
+  const st=rewardState(), tk=key(today()), R=recs();
+  let h="";
+  if(tk<START){
+    h=`<p><b>O desafio começa na segunda, 16 de novembro.</b> A partir daí, cada semana cumprida vale uma recompensa.</p>
+      <p class="muted">Domingo é o dia do recomeço: faça o treino de domingo e desbloqueie a primeira conquista, "Recomeço".</p>`;
+  }else{
+    const w=st.ws[st.ws.length-1];
+    const pct=Math.min(100,w.tr/w.meta*100), mk=w.min/w.meta*100;
+    h+=`<div class="rmeter"><div class="row" style="justify-content:space-between"><span class="label">Esta semana</span><b class="num">${w.tr} de ${w.meta} treinos</b></div>
+      <div class="rbar"><i style="width:${pct}%"></i><span class="mk" style="left:calc(${mk}% - 1px)"></span></div>
+      <div class="rlabs"><span>${w.min} treinos: recompensa</span><span>${w.meta} treinos: recompensa + coringa</span></div></div>`;
+    if(w.ok){
+      if(w.sm.resgate) h+=`<div class="prize"><span class="label">Recompensa da semana</span><b>${esc(w.sm.resgate)}</b><span class="muted">Você mereceu. Aproveite.</span></div>`;
+      else h+=`<div class="prize"><b>${w.coringa?"Semana salva com coringa.":"Semana cumprida!"} Escolha sua recompensa:</b>${choiceChips(R.semana,"data-rw",w.k)}</div>`;
+    }else{
+      const f=w.min-w.tr;
+      h+=`<p>Faltam <b>${f} ${f>1?"treinos":"treino"}</b> para a recompensa desta semana.</p>`;
+    }
+    const prev=st.ws.length>1?st.ws[st.ws.length-2]:null;
+    if(prev&&prev.ok&&!prev.sm.resgate) h+=`<div class="prize"><b>A semana passada foi cumprida e a recompensa ainda não foi escolhida:</b>${choiceChips(R.semana,"data-rw",prev.k)}</div>`;
+    const usar=[w,prev].filter(x=>x&&!x.ok&&x.tr===x.min-1&&(!x.cur||[0,6].includes(today().getDay())));
+    if(st.coringas>0&&usar.length){const u=usar[usar.length-1];h+=`<div class="row"><button class="btn ghost" data-coringa="${u.k}">Usar 1 coringa: a semana ${u.cur?"atual":"passada"} conta como cumprida</button></div>`}
+  }
+  h+=`<div class="tokens"><div class="stat"><span class="label">Coringas</span><b class="num"><span class="coin">C</span>${st.coringas}</b></div>
+    <div class="stat"><span class="label">Semanas seguidas</span><b class="num">${st.streak}</b></div>
+    <div class="stat"><span class="label">Treinos desde o recomeço</span><b class="num">${st.total}</b></div></div>
+    <p class="muted" style="font-size:.85rem">Coringa: você ganha um a cada semana em que bate a meta. Ele salva uma semana em que ficou faltando só 1 treino, sem quebrar a sequência. É o seu dia extra de descanso, usado quando a vida apertar.</p>`;
+  $("recCard").innerHTML=h;
+  $("marcosCard").innerHTML=`<h3>Conquistas</h3><ul class="marcos">`+MARCOS.map(m=>{const ok=m.ok(st), pr=premios[m.id];
+    let body=`<b>${m.n}</b><span class="muted">${m.d}</span>`;
+    if(ok&&pr) body+=`<span class="saved">Prêmio: ${esc(pr.escolha)}</span>`;
+    else if(ok) body+=`<span class="label">Escolha seu prêmio</span>${choiceChips(R[m.r],"data-mc",m.id)}`;
+    else body+=`<span class="muted" style="font-size:.82rem">Prêmio: ${m.r==="grandes"?"um prêmio grande":"uma recompensa da lista"}</span>`;
+    return `<li class="${ok?"ok":"lock"}"><span class="mi">${ok?"✓":""}</span><div>${body}</div></li>`}).join("")+`</ul>`;
+  if(document.activeElement!==$("recSemana")&&document.activeElement!==$("recGrandes")){$("recSemana").value=R.semana.join("\n");$("recGrandes").value=R.grandes.join("\n")}
+}
+
+function renderAll(){renderHeader();renderToday();renderWeek();renderPlan();renderMed();renderCargas();renderTeste();renderCycle();renderCal();renderRewards()}
+
+/* ---------- events ---------- */
+document.querySelectorAll(".chips[data-f]").forEach(g=>g.addEventListener("click",e=>{
+  const c=e.target.closest(".chip"); if(!c) return;
+  const f=g.dataset.f; form[f]=form[f]===c.dataset.v?"":c.dataset.v;
+  g.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(form[f]===b.dataset.v)));
+  if(f==="treino"){$("qTipo").hidden=!(form.treino==="feito"||form.treino==="bonus"); if($("qTipo").hidden) form.tipo=""}
+  $("savedMsg").textContent="";
+}));
+$("saveDay").addEventListener("click",async()=>{
+  if(!form.treino){$("savedMsg").textContent="Escolha uma opção de treino, mesmo que seja “Não deu”.";$("savedMsg").style.color="var(--bad)";return}
+  form.nota=$("nota").value.trim();
+  const data={treino:form.treino,tipo:form.tipo||"",agua:form.agua||"",dia:form.dia||"",menst:form.menst||"",joelho:form.joelho||"",nota:form.nota,atualizado:new Date().toISOString()};
+  $("saveDay").disabled=true;
+  try{await saveDia(sel,data);$("savedMsg").style.color="";
+    $("savedMsg").textContent=form.treino==="naodeu"?"Marcado. Amanhã é outro dia.":"Marcado. Boa, Larissa!";
+    if(form.joelho==="doeu") $("savedMsg").textContent+=" Anotei a dor: conte no chat onde foi.";
+  }catch(e){$("savedMsg").style.color="var(--bad)";$("savedMsg").textContent=e&&e.code==="quota_exceeded"?"O espaço de dados acabou. Me avise no chat.":"Não consegui salvar. Tente de novo em instantes."}
+  $("saveDay").disabled=false;
+});
+$("week").addEventListener("click",e=>{const b=e.target.closest(".day");if(!b)return;if(b.dataset.k>key(today()))return;sel=b.dataset.k;$("savedMsg").textContent="";renderToday();renderWeek()});
+$("prevM").addEventListener("click",()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);renderCal()});
+$("nextM").addEventListener("click",()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);renderCal()});
+$("cal").addEventListener("click",e=>{const b=e.target.closest(".cd[data-k]");if(!b||b.disabled)return;
+  sel=b.dataset.k;wkStart=monday(parse(sel));$("savedMsg").textContent="";renderToday();renderWeek();
+  $("hojeT").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"})});
+$("prevW").addEventListener("click",()=>{wkStart=addD(wkStart,-7);renderWeek()});
+$("nextW").addEventListener("click",()=>{wkStart=addD(wkStart,7);renderWeek()});
+$("presPick").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-wd]");if(!b)return;const i=+b.dataset.wd;
+  let p=[...presDays(wkStart)]; p=p.includes(i)?p.filter(x=>x!==i):[...p,i].sort();
+  config={...config,meses:{...(config.meses||{}),[ym(wkStart)]:p}}; renderWeek(); renderToday();
+  try{await saveConfig(config)}catch(err){}
+});
+$("kindPick").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-kd]");if(!b)return;
+  const d=parse(sel), exc={...(config.excecoes||{})};
+  let want=b.dataset.kd; const base=baseKind(d);
+  if(want===base||(want==="casa"&&base==="fimdesemana")) delete exc[sel]; else exc[sel]=want;
+  config={...config,excecoes:exc}; renderToday(); renderWeek();
+  try{await saveConfig(config)}catch(err){}
+});
+$("cargas").addEventListener("change",async e=>{
+  const i=e.target.closest("[data-cg]");if(!i)return;const v=i.value===""?null:Number(i.value);
+  try{await saveCarga(i.dataset.cg,{kg:v,msg:"",atualizado:new Date().toISOString()})}catch(err){}
+});
+$("cargas").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-easy]");if(!b)return;const c=CARGAS.find(x=>x.id===b.dataset.easy);
+  const inp=$("cg-"+c.id); if(inp.value===""){inp.focus();inp.placeholder="anote";return}
+  const nv=Number(inp.value)+c.inc;
+  const msg=c.id==="sumo"&&Number(inp.value)<=6?"O kettlebell é de 6 kg: passe para goblet com halter de "+nv+" kg.":"Próximo treino: "+String(nv).replace(".",",")+" kg.";
+  inp.value=nv;
+  try{await saveCarga(c.id,{kg:nv,msg,atualizado:new Date().toISOString()})}catch(err){}
+  if(!db){} else { cargas[c.id]={kg:nv,msg}; renderCargas(); }
+});
+$("copyWeek").addEventListener("click",async()=>{
+  const docs=weekDocs(wkStart);
+  const tx={feito:"treinou",bonus:"treino bônus",descanso:"descanso",naodeu:"não deu"};
+  const ag={sim:"água ok",quase:"água quase",nao:"água baixa"};
+  const txt="Semana "+$("semT").textContent+"\n"+docs.map(x=>{const v=x.v;if(!v)return WD[x.d.getDay()]+" "+x.d.getDate()+": sem marcação";
+    return WD[x.d.getDay()]+" "+x.d.getDate()+": "+[tx[v.treino],v.tipo,ag[v.agua],v.dia&&("dia "+v.dia),v.menst==="sim"&&"menstruada",v.joelho==="doeu"&&"dor no treino",v.nota].filter(Boolean).join(", ")}).join("\n");
+  try{await navigator.clipboard.writeText(txt);$("copyMsg").textContent="Copiado. Cole no chat."}
+  catch(e){$("copyMsg").textContent="Não deu para copiar aqui. Escreva “check-in” no chat que eu leio direto."}
+});
+$("testeCard").addEventListener("click",async e=>{
+  if(!e.target.closest("#saveTeste"))return;
+  const km=$("tKm").value===""?null:Number($("tKm").value);
+  if(km===null){$("testeMsg").textContent="Anote a distância.";return}
+  const m=ym(today()), tp=testeTipo(m);
+  const data={tipo:tp,km,nivel:$("tNivel")?Number($("tNivel").value):null,data:key(today()),obs:$("tObs").value.trim()};
+  try{await saveTeste(m,data);$("testeMsg").textContent="Teste salvo."}catch(err){$("testeMsg").textContent="Não consegui salvar. Tente de novo."}
+});
+$("recCard").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-rw]");const c=e.target.closest("[data-coringa]");
+  if(b){const k=b.dataset.rw, txt=recs().semana[+b.dataset.i];try{await saveDoc("semanas",k,{...(semanas[k]||{}),resgate:txt,quando:new Date().toISOString()},semanas)}catch(err){}}
+  if(c){const k=c.dataset.coringa;try{await saveDoc("semanas",k,{...(semanas[k]||{}),coringa:true},semanas)}catch(err){}}
+});
+$("marcosCard").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-mc]");if(!b)return;const m=MARCOS.find(x=>x.id===b.dataset.mc);
+  const txt=recs()[m.r][+b.dataset.i];try{await saveDoc("premios",m.id,{escolha:txt,quando:new Date().toISOString()},premios)}catch(err){}
+});
+$("saveRec").addEventListener("click",async()=>{
+  const lines=id=>$(id).value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,15);
+  const data={semana:lines("recSemana"),grandes:lines("recGrandes")};
+  try{if(db)await db.doc("config/recompensas").set(data);else{recCfg=data;lsSet("recCfg",data);renderRewards()}$("recMsg").textContent="Recompensas salvas."}
+  catch(err){$("recMsg").textContent="Não consegui salvar. Tente de novo."}
+});
+function backupObj(){return {app:"LariFit",versao:1,exportado:new Date().toISOString(),dias,medidas,cargas,config,testes,semanas,premios,recCfg}}
+$("bkExport").addEventListener("click",async()=>{
+  const txt=JSON.stringify(backupObj());$("bkText").value=txt;
+  try{await navigator.clipboard.writeText(txt);$("bkMsg").textContent="Backup copiado. Guarde ou cole na outra versão."}
+  catch(e){$("bkText").focus();$("bkText").select();$("bkMsg").textContent="Não deu para copiar sozinho: o texto está selecionado abaixo, copie manualmente."}
+});
+let bkArm=false;
+$("bkImport").addEventListener("click",async()=>{
+  let o;try{o=JSON.parse($("bkText").value)}catch(e){$("bkImpMsg").textContent="Esse texto não é um backup válido. Use o botão Copiar backup na outra versão.";return}
+  if(!o||o.app!=="LariFit"){$("bkImpMsg").textContent="Esse texto não é um backup do LariFit.";return}
+  if(!bkArm){bkArm=true;$("bkImport").textContent="Confirmar importação";$("bkImpMsg").textContent="Toque de novo para confirmar.";return}
+  bkArm=false;$("bkImport").textContent="Importar";$("bkImport").disabled=true;$("bkImpMsg").textContent="Importando…";
+  const D=o.dias||{},C=o.cargas||{},T=o.testes||{},S=o.semanas||{},P=o.premios||{},M=Array.isArray(o.medidas)?o.medidas:[];
+  const cfg=o.config?{...config,...o.config,meses:{...(config.meses||{}),...(o.config.meses||{})},excecoes:{...(config.excecoes||{}),...(o.config.excecoes||{})}}:config;
+  try{
+    if(db){
+      for(const k in D) await db.collection("dias").doc(k).set(D[k]);
+      for(const m of M){const {id,...rest}=m;if(id) await db.collection("medidas").doc(id).set(rest)}
+      for(const k in C) await db.collection("cargas").doc(k).set(C[k]);
+      for(const k in T) await db.collection("testes").doc(k).set(T[k]);
+      for(const k in S) await db.collection("semanas").doc(k).set(S[k]);
+      for(const k in P) await db.collection("premios").doc(k).set(P[k]);
+      await db.doc("config/geral").set(cfg);
+      if(o.recCfg) await db.doc("config/recompensas").set(o.recCfg);
+    }else{
+      dias={...dias,...D};cargas={...cargas,...C};testes={...testes,...T};semanas={...semanas,...S};premios={...premios,...P};config=cfg;
+      const mm={};medidas.forEach(m=>mm[m.id]=m);M.forEach(m=>{if(m.id)mm[m.id]=m});medidas=Object.values(mm);
+      if(o.recCfg)recCfg=o.recCfg;
+      lsSet("dias",dias);lsSet("cargas",cargas);lsSet("testes",testes);lsSet("semanas",semanas);lsSet("premios",premios);lsSet("config",config);lsSet("medidas",medidas);lsSet("recCfg",recCfg);
+      renderAll();
+    }
+    $("bkImpMsg").textContent="Importado: "+Object.keys(D).length+" dias e "+M.length+" medições.";$("bkText").value="";
+  }catch(e){$("bkImpMsg").textContent="A importação parou no meio. Tente de novo: o que já entrou não se duplica."}
+  $("bkImport").disabled=false;
+});
+$("saveMed").addEventListener("click",async()=>{
+  const n=id=>{const v=$(id).value;return v===""?null:Number(v)};
+  const data={cintura:n("mCintura"),quadril:n("mQuadril"),coxaD:n("mCoxaD"),coxaE:n("mCoxaE"),braco:n("mBraco"),obs:$("mObs").value.trim()};
+  if(Object.values(data).every(v=>v===null||v==="")){$("medMsg").textContent="Preencha pelo menos uma medida.";return}
+  try{await saveMedida(key(today()),data);$("medMsg").textContent="Medição salva.";["mCintura","mQuadril","mCoxaD","mCoxaE","mBraco","mObs"].forEach(i=>$(i).value="")}
+  catch(e){$("medMsg").textContent="Não consegui salvar. Tente de novo."}
+});
+
+/* ---------- boot ---------- */
+renderAll();
+(async()=>{
+  try{ db=window.claude&&window.claude.use?await window.claude.use("db"):null }catch(e){db=null}
+  if(!db){
+    local=true; dias=lsGet("dias",{}); medidas=lsGet("medidas",[]); config={presencial:[],meses:{},excecoes:{},...lsGet("config",{})}; cargas=lsGet("cargas",{}); testes=lsGet("testes",{}); semanas=lsGet("semanas",{}); premios=lsGet("premios",{}); recCfg=lsGet("recCfg",null);
+    const n=$("notice"); n.hidden=false; n.textContent="Seus dados ficam guardados só neste aparelho. Use \"Copiar backup\" no fim da página de vez em quando.";
+    $("bkInfo").textContent="Nesta versão os dados ficam só neste aparelho. Copie o backup de vez em quando e guarde num lugar seguro, por exemplo numa nota. Para trazer seus registros da versão do Claude, copie o backup de lá e cole aqui.";
+    $("ckinNote").textContent="No domingo ou na segunda, toque em Copiar resumo da semana e cole no chat do projeto. Eu te devolvo o que foi bem, o que melhorar e a prioridade da próxima semana.";
+    renderAll(); return;
+  }
+  const timer=setTimeout(()=>{const n=$("notice");n.hidden=false;n.textContent="Ainda carregando seus registros… se demorar, verifique a conexão."},10000);
+  const clear=()=>{clearTimeout(timer);$("notice").hidden=true};
+  db.collection("dias").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());dias=o;if(!s.metadata.fromCache)clear();renderHeader();renderWeek();
+      const cur=dias[sel]; if(!document.activeElement||document.activeElement.id!=="nota") renderToday();},
+    e=>{clear();const n=$("notice");n.hidden=false;n.textContent="Não consegui carregar os registros agora. Recarregue a página mais tarde."});
+  db.collection("medidas").onSnapshot(s=>{medidas=s.docs.map(d=>({id:d.id,...d.data()}));renderMed()},()=>{});
+  db.doc("config/geral").onSnapshot(s=>{config={presencial:[],meses:{},excecoes:{},...(s.exists?s.data():{})};renderWeek();renderToday()},()=>{});
+  db.collection("semanas").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());semanas=o;renderRewards()},()=>{});
+  db.collection("premios").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());premios=o;renderRewards()},()=>{});
+  db.doc("config/recompensas").onSnapshot(s=>{recCfg=s.exists?s.data():null;renderRewards()},()=>{});
+  db.collection("testes").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());testes=o;
+      if(!document.activeElement||!["tKm","tNivel","tObs"].includes(document.activeElement.id)){renderTeste();renderToday()}},()=>{});
+  db.collection("cargas").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());cargas=o;
+      if(!document.activeElement||!document.activeElement.dataset||!document.activeElement.dataset.cg) renderCargas();},()=>{});
+})();
+})();
+</script>
+
+</body></html>
