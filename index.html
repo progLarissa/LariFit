@@ -188,6 +188,8 @@ svg text{fill:var(--muted);font-family:var(--body);font-size:11px}
 .mi{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-weight:800;background:var(--bg);border:2px dashed var(--line);color:var(--muted);font-size:.8rem}
 .marcos li.ok .mi{background:var(--good);border:0;color:var(--surface)}
 .marcos li.lock{opacity:.7}
+.bf{display:flex;flex-direction:column;gap:4px}
+.bf .stat b{font-family:var(--display);font-size:1.5rem}
 footer{font-size:.8rem;color:var(--muted);text-align:center}
 .meals{display:flex;flex-direction:column;gap:0}
 .meal{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -403,9 +405,10 @@ footer{font-size:.8rem;color:var(--muted);text-align:center}
     <h2 id="medT">Medidas</h2>
     <div class="card">
       <div id="chart" aria-label="Cintura ao longo do tempo"></div>
+      <div class="bf" id="bfBox"></div>
       <div class="tablewrap"><table id="mtable"></table></div>
       <p class="notice" id="medMenst" hidden>Hoje você marcou menstruação. As medidas podem sair maiores por retenção de líquido: se puder, meça em outro dia.</p>
-      <p class="muted" style="font-size:.85rem">Meça sempre igual: de manhã, em jejum, fora da menstruação, cintura no mesmo ponto (acima do umbigo). Próxima medição sugerida: <b id="nextMed">23 de novembro</b>.</p>
+      <p class="muted" style="font-size:.85rem">Meça sempre igual: de manhã, em jejum, fora da menstruação, cintura no mesmo ponto (acima do umbigo). Pescoço: logo abaixo do pomo de Adão, fita reta, sem apertar. Próxima medição sugerida: <b id="nextMed">23 de novembro</b>.</p>
       <details>
         <summary>Registrar medição de hoje</summary>
         <div class="inner">
@@ -415,6 +418,8 @@ footer{font-size:.8rem;color:var(--muted);text-align:center}
             <label for="mCoxaD">Coxa dir. (cm)<input type="number" id="mCoxaD" step="0.5" inputmode="decimal"></label>
             <label for="mCoxaE">Coxa esq. (cm)<input type="number" id="mCoxaE" step="0.5" inputmode="decimal"></label>
             <label for="mBraco">Braço (cm)<input type="number" id="mBraco" step="0.5" inputmode="decimal"></label>
+            <label for="mPescoco">Pescoço (cm)<input type="number" id="mPescoco" step="0.5" inputmode="decimal"></label>
+            <label for="mPeso">Peso (kg, opcional)<input type="number" id="mPeso" step="0.1" inputmode="decimal"></label>
           </div>
           <label class="label" for="mObs">Observação</label>
           <textarea id="mObs" placeholder="Ex.: em jejum, depois de evacuar, 2º dia de menstruação…"></textarea>
@@ -729,13 +734,33 @@ function renderPlan(){
   $("planCard").innerHTML=phaseHTML(f,true);
   $("otherPhases").innerHTML=FASES.filter(x=>x.id!==f.id).map(x=>`<div class="card">${phaseHTML(x,false)}</div>`).join("");
 }
+const ALTURA=170, NASC_ANO=1995;
+function lastPeso(id){const ps=medidas.filter(m=>m.id<=id&&typeof m.peso==="number").sort((a,b)=>a.id<b.id?-1:1);return ps.length?ps[ps.length-1].peso:null}
+/* Percentual de gordura estimado: média dos métodos que as medidas permitem */
+function gordura(r,lastPeso){
+  const v=[];const num=x=>typeof x==="number"&&x>0;
+  if(num(r.cintura)) v.push(76-20*(ALTURA/r.cintura));                       /* RFM */
+  if(num(r.cintura)&&num(r.quadril)&&num(r.pescoco)&&r.cintura+r.quadril>r.pescoco)
+    v.push(495/(1.29579-0.35004*Math.log10(r.cintura+r.quadril-r.pescoco)+0.221*Math.log10(ALTURA))-450); /* Marinha EUA */
+  const peso=num(r.peso)?r.peso:lastPeso;
+  if(num(peso)){const imc=peso/((ALTURA/100)**2), idade=Number(r.id.slice(0,4))-NASC_ANO; v.push(1.2*imc+0.23*idade-5.4)} /* Deurenberg */
+  if(!v.length) return null;
+  return {est:v.reduce((a,b)=>a+b,0)/v.length,n:v.length,min:Math.min(...v),max:Math.max(...v)};
+}
 function renderMed(){
   const rows=[...medidas].sort((a,b)=>a.id<b.id?-1:1);
   const c=v=>v==null||v===""?"—":String(v).replace(".",",");
-  $("mtable").innerHTML=`<thead><tr><th>Data</th><th>Cintura</th><th>Quadril</th><th>Coxa D</th><th>Coxa E</th><th>Braço</th></tr></thead><tbody>`+
+  $("mtable").innerHTML=`<thead><tr><th>Data</th><th>Cintura</th><th>Quadril</th><th>Coxa D</th><th>Coxa E</th><th>Braço</th><th>Pescoço</th><th>Peso</th><th>% gord.</th></tr></thead><tbody>`+
    (rows.length?rows.map(r=>{const d=parse(r.id);const lab=r.rotulo||(d.getDate()+" "+MES[d.getMonth()]+" "+String(d.getFullYear()).slice(2));
-    return `<tr title="${(r.obs||"").replace(/"/g,"&quot;")}"><td>${lab}</td><td>${c(r.cintura)}</td><td>${c(r.quadril)}</td><td>${c(r.coxaD)}</td><td>${c(r.coxaE)}</td><td>${r.braco_duvida?`<span class="warn">${c(r.braco)}*</span>`:c(r.braco)}</td></tr>`}).join("")
-    :`<tr><td colspan="6" class="muted">Nenhuma medição ainda. Registre a primeira abaixo.</td></tr>`)+`</tbody>`;
+    return `<tr title="${(r.obs||"").replace(/"/g,"&quot;")}"><td>${lab}</td><td>${c(r.cintura)}</td><td>${c(r.quadril)}</td><td>${c(r.coxaD)}</td><td>${c(r.coxaE)}</td><td>${r.braco_duvida?`<span class="warn">${c(r.braco)}*</span>`:c(r.braco)}</td><td>${c(r.pescoco)}</td><td>${c(r.peso)}</td><td>${(()=>{const g=gordura(r,lastPeso(r.id));return g?"~"+g.est.toFixed(1).replace(".",","):"—"})()}</td></tr>`}).join("")
+    :`<tr><td colspan="9" class="muted">Nenhuma medição ainda. Registre a primeira abaixo.</td></tr>`)+`</tbody>`;
+  const comG=rows.map(r=>({r,g:gordura(r,lastPeso(r.id))})).filter(x=>x.g);
+  if(comG.length){const u=comG[comG.length-1], g=u.g, ant=comG.length>1?comG[comG.length-2].g:null;
+    const fmt=x=>x.toFixed(1).replace(".",",");
+    $("bfBox").innerHTML=`<div class="stat"><span class="label">Gordura estimada</span><b class="num">~${fmt(g.est)}%</b>
+      <span class="muted" style="font-size:.82rem">${g.n>1?`entre ${fmt(g.min)}% e ${fmt(g.max)}% conforme o método`:"só pela cintura"} · margem de uns 4 pontos${ant?` · antes: ~${fmt(ant.est)}%`:""}</span></div>
+      <p class="muted" style="font-size:.82rem">Faixa em que a definição aparece em mulheres: 21–24%. Com pescoço, quadril e peso a estimativa fica mais confiável. Use para ver a tendência, não o número exato.</p>`}
+  else $("bfBox").innerHTML="";
   const pts=rows.filter(r=>typeof r.cintura==="number").map(r=>({t:parse(r.id).getTime(),v:r.cintura,id:r.id}));
   const el=$("chart");
   if(pts.length<2){el.innerHTML=`<p class="muted">O gráfico da cintura aparece a partir de duas medições.</p>`;return}
@@ -1041,9 +1066,9 @@ $("bkImport").addEventListener("click",async()=>{
 });
 $("saveMed").addEventListener("click",async()=>{
   const n=id=>{const v=$(id).value;return v===""?null:Number(v)};
-  const data={cintura:n("mCintura"),quadril:n("mQuadril"),coxaD:n("mCoxaD"),coxaE:n("mCoxaE"),braco:n("mBraco"),obs:$("mObs").value.trim()};
+  const data={cintura:n("mCintura"),quadril:n("mQuadril"),coxaD:n("mCoxaD"),coxaE:n("mCoxaE"),braco:n("mBraco"),pescoco:n("mPescoco"),peso:n("mPeso"),obs:$("mObs").value.trim()};
   if(Object.values(data).every(v=>v===null||v==="")){$("medMsg").textContent="Preencha pelo menos uma medida.";return}
-  try{await saveMedida(key(today()),data);$("medMsg").textContent="Medição salva.";["mCintura","mQuadril","mCoxaD","mCoxaE","mBraco","mObs"].forEach(i=>$(i).value="")}
+  try{await saveMedida(key(today()),data);$("medMsg").textContent="Medição salva.";["mCintura","mQuadril","mCoxaD","mCoxaE","mBraco","mPescoco","mPeso","mObs"].forEach(i=>$(i).value="")}
   catch(e){$("medMsg").textContent="Não consegui salvar. Tente de novo."}
 });
 
