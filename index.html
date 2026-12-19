@@ -188,6 +188,7 @@ svg text{fill:var(--muted);font-family:var(--body);font-size:11px}
 .mi{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-weight:800;background:var(--bg);border:2px dashed var(--line);color:var(--muted);font-size:.8rem}
 .marcos li.ok .mi{background:var(--good);border:0;color:var(--surface)}
 .marcos li.lock{opacity:.7}
+.verbox{}
 .bf{display:flex;flex-direction:column;gap:4px}
 .bf .stat b{font-family:var(--display);font-size:1.5rem}
 footer{font-size:.8rem;color:var(--muted);text-align:center}
@@ -272,6 +273,13 @@ footer{font-size:.8rem;color:var(--muted);text-align:center}
           <button class="chip" data-v="otimo" aria-pressed="false">Ótimo</button>
         </div>
       </div>
+      <div class="q"><span class="label" id="lComida">Alimentação</span>
+        <div class="chips" role="group" aria-labelledby="lComida" data-f="comida">
+          <button class="chip g" data-v="plano" aria-pressed="false">No plano</button>
+          <button class="chip b" data-v="mais" aria-pressed="false">Mais ou menos</button>
+          <button class="chip r" data-v="fugiu" aria-pressed="false">Fugiu do plano</button>
+        </div>
+      </div>
       <div class="q"><span class="label" id="lMenst">Menstruação</span>
         <div class="chips" role="group" aria-labelledby="lMenst" data-f="menst">
           <button class="chip r" data-v="sim" aria-pressed="false">Estou menstruada hoje</button>
@@ -291,6 +299,28 @@ footer{font-size:.8rem;color:var(--muted);text-align:center}
         <span class="saved" id="savedMsg" role="status"></span>
       </div>
     </div>
+  </section>
+
+  <section aria-labelledby="verT">
+    <h2 id="verT">Projeto Verão</h2>
+    <div class="card" id="verCard"></div>
+    <details>
+      <summary>Alimentação do Projeto Verão</summary>
+      <div class="inner">
+        <p>Quem tira a gordura de cima do músculo é a alimentação. A ideia é um déficit pequeno, sem passar fome e sem proibir nada.</p>
+        <ul class="tips">
+          <li><b>Proteína em toda refeição:</b> uma porção do tamanho da palma da mão (frango, ovo, atum, peixe, porco, carne moída, grão-de-bico, feijão, iogurte grego). Ela segura a fome e protege o músculo.</li>
+          <li><b>Metade do prato de salada ou legumes</b> no almoço e no jantar.</li>
+          <li><b>Carboidrato do tamanho do punho fechado</b> por refeição. Nos dias de treino, pode ser um pouco mais.</li>
+          <li><b>Uma colher de sopa de azeite</b> por prato: azeite é saudável, mas é onde as calorias passam despercebidas.</li>
+          <li><b>Pizza de sábado continua:</b> 2 a 3 fatias, com salada antes e almoço leve e com proteína.</li>
+          <li><b>Dias presenciais:</b> leve o lanche de casa (fruta e iogurte, ou frutos secos) para não depender das empanadas.</li>
+          <li><b>Bebidas:</b> água, café e chá à vontade. Refrigerante, sucos e álcool ficam para ocasiões.</li>
+          <li><b>Antes de beliscar:</b> um copo de água e 10 minutos. Se a fome continuar, coma algo com proteína.</li>
+        </ul>
+        <p class="muted" style="font-size:.85rem">No check-in do dia, marque como foi a alimentação. É só um toque, e me ajuda a ver o que está funcionando.</p>
+      </div>
+    </details>
   </section>
 
   <section aria-labelledby="recT">
@@ -513,31 +543,47 @@ const FASES=[
    {t:"Força B: parte de cima e abdômen",tipo:"forca",d:"30 min. "+DESC,ex:[X("supino"),X("remadab"),X("puxada"),X("ombro"),X("prancha")]},
    {t:"Bici com blocos",tipo:"bici",d:"30 min: 5 min leve, depois 6 × (2 min forte + 2 min leve), 5 min leve."}],
   bonus:"",agua_dicas:[]},
- {id:5,nome:"Força de inverno",ini:"2027-01-13",fim:"2027-02-28",minimo:3,meta:4,agua:"2 L por dia",
-  foco:"O bloco principal para ganhar músculo. Quatro treinos de força, pernas e parte de cima duas vezes por semana cada. Na última semana de fevereiro, faça tudo com metade das séries para o corpo recuperar.",
-  treinos:INVERNO,
-  bonus:"Bici com blocos 25–30 min, ou 15 min de bici leve depois de um treino de força.",
-  agua_dicas:["Garrafa ao lado do computador nos dias em casa.","Um copo grande depois de cada treino."]},
- {id:6,nome:"Volta à corrida",ini:"2027-03-01",fim:"2027-04-30",minimo:3,meta:4,agua:"2 L por dia",
-  foco:"Voltar a correr sem pressa e manter a força. Aumente o tempo de corrida no máximo 10% por semana, para os joelhos se adaptarem.",
+ {id:5,nome:"Visita da família",ini:"2027-01-13",fim:"2027-01-31",minimo:2,meta:3,agua:"1,5 L por dia",
+  foco:"Semanas com a família em casa: manter o hábito com treinos curtos e aproveitar os passeios. Na última semana de janeiro, tire as medidas de partida do Projeto Verão e, se puder, pese-se.",
   treinos:[
+   {t:"Força 1: corpo todo",tipo:"forca",d:"25 min. "+DESC,ex:[X("goblet"),X("thrust","3 × 10"),X("remadaa"),X("supino"),X("prancha","3 × 30 s")]},
+   {t:"Caminhada ou bici",tipo:"bici",d:"30–45 min: caminhada na montanha com a família e o cachorro, ou bici leve."},
+   {t:"Força 2: corpo todo",tipo:"forca",d:"25 min. "+DESC,ex:[X("bulgaro"),X("stiff"),X("ombro"),X("puxada"),X("pant")]}],
+  bonus:"Qualquer passeio a mais com a família conta.",agua_dicas:["Com visita em casa, deixe a garrafa sempre no mesmo lugar para não esquecer."]},
+ {id:6,nome:"Verão 1 · Base",ini:"2027-02-01",fim:"2027-02-28",minimo:3,meta:4,agua:"2 L por dia",
+  foco:"Primeiro mês do Projeto Verão. Quatro treinos de força para construir o músculo que vai aparecer no verão, e alimentação organizada com déficit pequeno, sem passar fome. Passeios com o cachorro de 30 min ou mais contam muito para queimar gordura.",
+  treinos:INVERNO,
+  bonus:"Bici com blocos 20 min: 5 min leve, 6 × (1 min forte + 1 min leve), 3 min leve.",
+  agua_dicas:["Garrafa ao lado do computador nos dias em casa.","Um copo grande depois de cada treino."]},
+ {id:7,nome:"Verão 2 · Queima",ini:"2027-03-01",fim:"2027-04-30",minimo:3,meta:5,agua:"2 L por dia",
+  foco:"A corrida volta e a força continua pesada. Três treinos de força e duas corridas por semana. Aumente o tempo de corrida no máximo 10% por semana. Na última semana de abril, faça uma semana leve, com metade das séries.",
+  treinos:[INVERNO[0],INVERNO[1],INVERNO[2],INVERNO[3],
    {t:"Corrida leve",tipo:"corrida",d:"Comece com 20 min em ritmo de conversa (pode alternar 4 min correndo e 1 min caminhando). A cada 2 semanas, mais 5 min, até 35 min seguidos. Com o ar ruim, troque por bici."},
-   FORCA_RUN1,
-   {t:"Corrida com variação",tipo:"corrida",d:"25–30 min: 10 min leve, depois 5 × (1 min mais rápido + 2 min trote), e termine leve."},
-   FORCA_RUN2],
-  bonus:"Bici leve 30 min, ou repetir um treino de força.",
+   {t:"Corrida com variação",tipo:"corrida",d:"25–30 min: 10 min leve, depois 5 × (1 min mais rápido + 2 min trote), e termine leve."}],
+  rot:[[0,4,1,5,2],[3,4,0,5,1]],
+  bonus:"Caminhada longa com o cachorro ou bici leve 30 min.",
   agua_dicas:["Leve água nas corridas de mais de 30 min."]},
- {id:7,nome:"Temporada de corrida",ini:"2027-05-01",fim:"2027-09-30",minimo:3,meta:5,agua:"2 a 2,5 L por dia, mais nos dias quentes",
-  foco:"A época de correr mais longe. Três corridas e dois treinos de força por semana. No verão, corra cedo ou no fim da tarde.",
+ {id:8,nome:"Verão 3 · Definição",ini:"2027-05-01",fim:"2027-06-20",minimo:3,meta:5,agua:"2 a 2,5 L por dia",
+  foco:"A reta final. Continue com carga pesada: é o músculo que dá o desenho, e o que tira a gordura por cima dele é a alimentação. Entra um circuito de corpo todo e as corridas ficam mais intensas.",
+  treinos:[
+   {t:"Inferior: pernas e glúteos",tipo:"forca",d:"35 min. "+DESC,ex:[X("goblet","4 × 8–10"),X("stiff","4 × 8–10"),X("bulgaro"),X("thrust","4 × 10"),X("pant")]},
+   {t:"Superior: ombros, costas e braços",tipo:"forca",d:"30 min. "+DESC,ex:[X("supino","3 × 10"),X("remadab","4 × 10"),X("ombro"),X("lateral","3 × 15"),X("puxada"),X("triceps","3 × 12")]},
+   {t:"Circuito de corpo todo",tipo:"forca",d:"25 min: 4 voltas seguidas, 60 s de descanso entre as voltas.",ex:[X("goblet","12"),X("remadaa","12 cada lado"),X("thrust","15"),X("flexbr","10"),X("stepup","10 cada perna"),X("prancha","40 s")]},
+   {t:"Intervalos",tipo:"corrida",d:"10 min leve, 6 × (2 min rápido + 2 min trote), 5 min leve."},
+   {t:"Corrida longa",tipo:"corrida",d:"Comece em 35 min e aumente 5 min por semana até 50–60 min, em ritmo confortável."}],
+  rot:[[0,3,1,4,2],[1,3,0,4,2]],
+  bonus:"Corrida leve 30 min, ou caminhada na montanha.",
+  agua_dicas:["Com o calor chegando, um copo de água antes de cada refeição."]},
+ {id:9,nome:"Verão · Aproveitar",ini:"2027-06-21",fim:"2027-09-30",minimo:3,meta:4,agua:"2 a 2,5 L por dia, mais nos dias quentes",
+  foco:"Verão chegou: manter o que conquistou com menos esforço. Duas corridas e dois treinos de força por semana. Corra cedo ou no fim da tarde.",
   treinos:[
    {t:"Corrida leve",tipo:"corrida",d:"30–40 min em ritmo de conversa."},
    FORCA_RUN1,
-   {t:"Intervalos",tipo:"corrida",d:"10 min leve, 6 × (2 min rápido + 2 min trote), 5 min leve."},
-   FORCA_RUN2,
-   {t:"Corrida longa",tipo:"corrida",d:"Comece em 40 min e aumente 5 min por semana até 60–70 min, em ritmo confortável. A cada 4 semanas, faça uma longa mais curta para recuperar."}],
-  bonus:"Bici leve ou caminhada na montanha.",
-  agua_dicas:["Beba um copo antes de sair para correr.","Nos dias de calor, leve garrafa em qualquer treino ao ar livre."]},
- {id:8,nome:"Outono",ini:"2027-10-01",fim:"2027-10-31",minimo:3,meta:4,agua:"2 L por dia",
+   {t:"Corrida longa",tipo:"corrida",d:"45–60 min em ritmo confortável. A cada 4 semanas, uma longa mais curta para recuperar."},
+   FORCA_RUN2],
+  bonus:"Intervalos (6 × 2 min rápido), praia, piscina ou montanha.",
+  agua_dicas:["Nos dias de calor, leve garrafa em qualquer treino ao ar livre."]},
+ {id:10,nome:"Outono",ini:"2027-10-01",fim:"2027-10-31",minimo:3,meta:4,agua:"2 L por dia",
   foco:"Manter a corrida enquanto o tempo deixa e preparar a volta da força de inverno.",
   treinos:[
    {t:"Corrida leve",tipo:"corrida",d:"30–40 min em ritmo de conversa. Com frio ou fumaça, troque por bici."},
@@ -545,7 +591,7 @@ const FASES=[
    {t:"Corrida longa",tipo:"corrida",d:"45–60 min em ritmo confortável."},
    FORCA_RUN2],
   bonus:"Bici com blocos ou caminhada na montanha.",agua_dicas:[]},
- {id:9,nome:"Novo inverno",ini:"2027-11-01",fim:"2028-02-29",minimo:3,meta:4,agua:"2 L por dia",
+ {id:11,nome:"Novo inverno",ini:"2027-11-01",fim:"2028-02-29",minimo:3,meta:4,agua:"2 L por dia",
   foco:"Volta ao bloco de força, partindo das cargas que você já tem. Antes de começar, revisamos juntas o ano e ajustamos os treinos.",
   treinos:INVERNO,
   bonus:"Bici com blocos 25–30 min.",agua_dicas:[]}
@@ -676,7 +722,7 @@ function renderToday(){
   const dt=$("dayType"); dt.textContent=KLAB[kd]; dt.className="daytype"+(kd==="presencial"?"":" casa");
   $("kindPick").querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.kd===kd||(kd==="fimdesemana"&&c.dataset.kd==="casa"&&false))));
   $("sugg").innerHTML=suggestion(sel);
-  form=Object.assign({treino:"",tipo:"",agua:"",dia:"",menst:"",joelho:"",nota:""},dias[sel]||{});
+  form=Object.assign({treino:"",tipo:"",agua:"",dia:"",comida:"",menst:"",joelho:"",nota:""},dias[sel]||{});
   document.querySelectorAll(".chips[data-f]").forEach(g=>{
     const f=g.dataset.f; g.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(form[f]===c.dataset.v)));
   });
@@ -715,6 +761,7 @@ function renderWeek(){
   renderCycle();
   renderCal();
   renderRewards();
+  renderVerao();
   const pm=presDays(wkStart);
   $("lPres").textContent="Dias presenciais em "+MESL[wkStart.getMonth()];
   $("presPick").innerHTML=[1,2,3,4,5].map(i=>`<button class="chip" data-wd="${i}" aria-pressed="${pm.includes(i)}">${WDL[i]}</button>`).join("")+
@@ -748,6 +795,7 @@ function gordura(r,lastPeso){
   return {est:v.reduce((a,b)=>a+b,0)/v.length,n:v.length,min:Math.min(...v),max:Math.max(...v)};
 }
 function renderMed(){
+  try{renderVerao()}catch(e){}
   const rows=[...medidas].sort((a,b)=>a.id<b.id?-1:1);
   const c=v=>v==null||v===""?"—":String(v).replace(".",",");
   $("mtable").innerHTML=`<thead><tr><th>Data</th><th>Cintura</th><th>Quadril</th><th>Coxa D</th><th>Coxa E</th><th>Braço</th><th>Pescoço</th><th>Peso</th><th>% gord.</th></tr></thead><tbody>`+
@@ -870,7 +918,7 @@ function renderCal(){
 const START="2026-11-16";      /* primeira semana do desafio (segunda) */
 const RESTART="2026-11-15";    /* domingo do recomeço */
 const DEF_REC={semana:["Churros ou chocolate no domingo, sem culpa","Noite de filme ou série com o marido","Banho longo, máscara facial ou unhas","Manhã sem despertador no fim de semana","Comida chinesa no jantar","Um livro ou episódio só para mim, sem culpa"],
-  grandes:["Roupa ou top de treino novo","Uma garrafa de água bonita","Uma massagem","Tênis de corrida para a primavera"]};
+  grandes:["Biquíni ou maiô novo para o verão","Roupa ou top de treino novo","Uma garrafa de água bonita","Uma massagem","Tênis de corrida para a primavera"]};
 let semanas={}, premios={}, recCfg=null;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const recs=()=>({semana:(recCfg&&recCfg.semana&&recCfg.semana.length)?recCfg.semana:DEF_REC.semana,grandes:(recCfg&&recCfg.grandes&&recCfg.grandes.length)?recCfg.grandes:DEF_REC.grandes});
@@ -897,7 +945,8 @@ const MARCOS=[
  {id:"teste",n:"Melhorou no teste do mês",d:"Mais km que no teste anterior.",ok:st=>st.melhorou,r:"semana"},
  {id:"s4",n:"4 semanas seguidas",d:"Quatro semanas cumpridas sem quebrar a sequência.",ok:st=>st.best>=4,r:"grandes"},
  {id:"t25",n:"25 treinos",d:"Mais ou menos um mês e meio de constância.",ok:st=>st.total>=25,r:"grandes"},
- {id:"t50",n:"50 treinos",d:"O hábito já é seu.",ok:st=>st.total>=50,r:"grandes"}];
+ {id:"t50",n:"50 treinos",d:"O hábito já é seu.",ok:st=>st.total>=50,r:"grandes"},
+ {id:"verao",n:"Projeto Verão concluído",d:"15 semanas cumpridas entre 1º de fevereiro e 21 de junho.",ok:st=>st.ws.filter(w=>w.k>="2027-02-01"&&w.k<"2027-06-21"&&w.ok).length>=15,r:"grandes"}];
 async function saveDoc(col,id,data,store){
   if(db){await db.collection(col).doc(id).set(data)}
   else{store[id]=data;lsSet(col,store);renderRewards()}
@@ -941,7 +990,59 @@ function renderRewards(){
   if(document.activeElement!==$("recSemana")&&document.activeElement!==$("recGrandes")){$("recSemana").value=R.semana.join("\n");$("recGrandes").value=R.grandes.join("\n")}
 }
 
-function renderAll(){renderHeader();renderToday();renderWeek();renderPlan();renderMed();renderCargas();renderTeste();renderCycle();renderCal();renderRewards()}
+
+/* ---------- Projeto Verão ---------- */
+const VERAO_INI="2027-02-01", VERAO_FIM="2027-06-21";
+function renderVerao(){
+  const tk=key(today()), ini=parse(VERAO_INI), fim=parse(VERAO_FIM), fmt=x=>String(Math.round(x*10)/10).replace(".",",");
+  const totalSem=Math.round((fim-ini)/(7*864e5));
+  const rows=[...medidas].sort((a,b)=>a.id<b.id?-1:1);
+  const base=rows.find(r=>r.id>="2027-01-20"&&r.id<="2027-02-14")||null;
+  const prov=base?null:rows.filter(r=>r.id<VERAO_INI).slice(-1)[0]||null;
+  const ref=base||prov, last=rows.slice(-1)[0];
+  let h="";
+  if(tk<VERAO_INI){
+    const d=Math.round((ini-today())/864e5);
+    h+=`<div class="tokens"><div class="stat"><span class="label">Começa em</span><b class="num">${d} dias</b></div><div class="stat"><span class="label">Duração</span><b class="num">${totalSem} semanas</b></div><div class="stat"><span class="label">Até o verão</span><b class="num">${Math.round((fim-today())/864e5)} dias</b></div></div>
+      <p>Começa em <b>1º de fevereiro</b> e vai até o início do verão, em <b>21 de junho</b>.</p>
+      <p class="muted">Na semana de 25 a 31 de janeiro: tire as medidas de partida (cintura, quadril, coxas, braço, pescoço e busto, se quiser) e, se conseguir, pese-se. É contra elas que vamos comparar.</p>`;
+  }else if(tk<VERAO_FIM){
+    const sem=Math.floor((today()-ini)/(7*864e5))+1;
+    h+=`<div class="tokens"><div class="stat"><span class="label">Semana</span><b class="num">${sem} de ${totalSem}</b></div><div class="stat"><span class="label">Até o verão</span><b class="num">${Math.round((fim-today())/864e5)} dias</b></div></div>
+      <div class="rbar"><i style="width:${Math.min(100,sem/totalSem*100)}%"></i></div>`;
+  }else{
+    h+=`<p><b>O verão chegou!</b> Agora é aproveitar e manter. Compare abaixo onde você começou e onde está.</p>`;
+  }
+  /* metas */
+  const metaC=ref&&typeof ref.cintura==="number"?ref.cintura-5:null;
+  const pesoRef=ref&&typeof ref.peso==="number"?ref.peso:lastPeso(VERAO_INI);
+  h+=`<div class="label">Metas até 21 de junho</div><ul class="tips">
+    <li><b>Cintura:</b> 5 cm a menos${metaC?` (de ${fmt(ref.cintura)} para ${fmt(metaC)} cm)`:""}, cerca de 1 cm por mês.</li>
+    <li><b>Peso:</b> ${pesoRef?`de ${fmt(pesoRef)} kg para ${fmt(pesoRef-6)}–${fmt(pesoRef-5)} kg`:"5 a 6 kg a menos"}, uns 300 g por semana. Os 62,5 kg podem chegar logo depois, no começo do verão.</li>
+    <li><b>Gordura estimada:</b> perto de 25%. É quando a cintura e os braços começam a mostrar desenho.</li>
+    <li><b>Constância:</b> pelo menos 15 das ${totalSem} semanas cumpridas.</li>
+    <li><b>Corrida:</b> 5 km seguidos até junho.</li></ul>`;
+  /* progresso */
+  if(ref&&last&&last.id>ref.id){
+    const dc=(typeof last.cintura==="number"&&typeof ref.cintura==="number")?last.cintura-ref.cintura:null;
+    const dq=(typeof last.quadril==="number"&&typeof ref.quadril==="number")?last.quadril-ref.quadril:null;
+    const dp=(typeof last.peso==="number"&&typeof pesoRef==="number")?last.peso-pesoRef:null;
+    const sig=x=>(x>0?"+":"")+fmt(x);
+    h+=`<div class="label">Desde a medida de partida${prov?" (provisória, de "+fmtD(prov.id)+")":""}</div><div class="tokens">
+      ${dc!==null?`<div class="stat"><span class="label">Cintura</span><b class="num">${sig(dc)} cm</b></div>`:""}
+      ${dq!==null?`<div class="stat"><span class="label">Quadril</span><b class="num">${sig(dq)} cm</b></div>`:""}
+      ${dp!==null?`<div class="stat"><span class="label">Peso</span><b class="num">${sig(dp)} kg</b></div>`:""}</div>`;
+  }
+  /* alimentação últimos 7 dias */
+  const ult=[];for(let i=0;i<7;i++){const v=dias[key(addD(today(),-i))];if(v&&v.comida)ult.push(v.comida)}
+  if(ult.length) h+=`<p class="muted" style="font-size:.88rem">Alimentação nos últimos 7 dias: <b>${ult.filter(x=>x==="plano").length}</b> no plano, ${ult.filter(x=>x==="mais").length} mais ou menos, ${ult.filter(x=>x==="fugiu").length} fugiu.</p>`;
+  $("verCard").innerHTML=h;
+  /* próxima medição: a cada 2 semanas */
+  const nm=last?addD(parse(last.id),14):today(), alvo=nm<today()?today():nm;
+  $("nextMed").textContent=(key(alvo)===tk?"hoje":alvo.getDate()+" de "+MESL[alvo.getMonth()]);
+}
+
+function renderAll(){renderHeader();renderToday();renderWeek();renderPlan();renderMed();renderCargas();renderTeste();renderCycle();renderCal();renderRewards();renderVerao()}
 
 /* ---------- events ---------- */
 document.querySelectorAll(".chips[data-f]").forEach(g=>g.addEventListener("click",e=>{
@@ -954,7 +1055,7 @@ document.querySelectorAll(".chips[data-f]").forEach(g=>g.addEventListener("click
 $("saveDay").addEventListener("click",async()=>{
   if(!form.treino){$("savedMsg").textContent="Escolha uma opção de treino, mesmo que seja “Não deu”.";$("savedMsg").style.color="var(--bad)";return}
   form.nota=$("nota").value.trim();
-  const data={treino:form.treino,tipo:form.tipo||"",agua:form.agua||"",dia:form.dia||"",menst:form.menst||"",joelho:form.joelho||"",nota:form.nota,atualizado:new Date().toISOString()};
+  const data={treino:form.treino,tipo:form.tipo||"",agua:form.agua||"",dia:form.dia||"",comida:form.comida||"",menst:form.menst||"",joelho:form.joelho||"",nota:form.nota,atualizado:new Date().toISOString()};
   $("saveDay").disabled=true;
   try{await saveDia(sel,data);$("savedMsg").style.color="";
     $("savedMsg").textContent=form.treino==="naodeu"?"Marcado. Amanhã é outro dia.":"Marcado. Boa, Larissa!";
@@ -1002,7 +1103,7 @@ $("copyWeek").addEventListener("click",async()=>{
   const tx={feito:"treinou",bonus:"treino bônus",descanso:"descanso",naodeu:"não deu"};
   const ag={sim:"água ok",quase:"água quase",nao:"água baixa"};
   const txt="Semana "+$("semT").textContent+"\n"+docs.map(x=>{const v=x.v;if(!v)return WD[x.d.getDay()]+" "+x.d.getDate()+": sem marcação";
-    return WD[x.d.getDay()]+" "+x.d.getDate()+": "+[tx[v.treino],v.tipo,ag[v.agua],v.dia&&("dia "+v.dia),v.menst==="sim"&&"menstruada",v.joelho==="doeu"&&"dor no treino",v.nota].filter(Boolean).join(", ")}).join("\n");
+    return WD[x.d.getDay()]+" "+x.d.getDate()+": "+[tx[v.treino],v.tipo,ag[v.agua],v.dia&&("dia "+v.dia),v.comida&&({plano:"comida no plano",mais:"comida mais ou menos",fugiu:"comida fugiu do plano"}[v.comida]),v.menst==="sim"&&"menstruada",v.joelho==="doeu"&&"dor no treino",v.nota].filter(Boolean).join(", ")}).join("\n");
   try{await navigator.clipboard.writeText(txt);$("copyMsg").textContent="Copiado. Cole no chat."}
   catch(e){$("copyMsg").textContent="Não deu para copiar aqui. Escreva “check-in” no chat que eu leio direto."}
 });
