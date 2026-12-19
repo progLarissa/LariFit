@@ -191,6 +191,9 @@ svg text{fill:var(--muted);font-family:var(--body);font-size:11px}
 .verbox{}
 .bf{display:flex;flex-direction:column;gap:4px}
 .bf .stat b{font-family:var(--display);font-size:1.5rem}
+.medday{display:flex;flex-direction:column;gap:2px;background:var(--bonus-soft);border-radius:10px;padding:8px 12px;margin-bottom:8px}
+.medday span{font-size:.88rem}
+.cd .md{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:2px;background:var(--bonus)}
 footer{font-size:.8rem;color:var(--muted);text-align:center}
 .meals{display:flex;flex-direction:column;gap:0}
 .meal{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -392,6 +395,7 @@ footer{font-size:.8rem;color:var(--muted);text-align:center}
         <span><i style="border:2px dashed var(--line)"></i>Sem marcação</span>
         <span><i style="background:var(--bad);width:14px;height:4px;border-radius:2px"></i>Menstruação</span>
         <span><i style="border:2px solid var(--ink);background:transparent"></i>Dia completo</span>
+        <span><i style="background:var(--bonus);width:8px;height:8px;border-radius:2px"></i>Dia de medir</span>
       </div>
       <p class="muted" style="font-size:.82rem">Dia completo: treino feito (ou descanso planejado) e água na meta. Toque num dia para ver ou corrigir.</p>
     </div>
@@ -721,7 +725,7 @@ function renderToday(){
   const kd=kind(d);
   const dt=$("dayType"); dt.textContent=KLAB[kd]; dt.className="daytype"+(kd==="presencial"?"":" casa");
   $("kindPick").querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.kd===kd||(kd==="fimdesemana"&&c.dataset.kd==="casa"&&false))));
-  $("sugg").innerHTML=suggestion(sel);
+  $("sugg").innerHTML=medBanner(sel)+suggestion(sel);
   form=Object.assign({treino:"",tipo:"",agua:"",dia:"",comida:"",menst:"",joelho:"",nota:""},dias[sel]||{});
   document.querySelectorAll(".chips[data-f]").forEach(g=>{
     const f=g.dataset.f; g.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(form[f]===c.dataset.v)));
@@ -902,7 +906,7 @@ function renderCal(){
     if(v){marc++; if(isTr(v))tr++; if(completo(v))full++; if(v.agua==="sim")agua++; if(v.menst==="sim")mn++;}
     const cls=["cd",v?v.treino:"",completo(v)?"full":"",fut?"future":"",k===tk?"today":""].join(" ");
     const desc=WDL[d.getDay()]+" "+dn+(v?", "+({feito:"treinou",bonus:"bônus",descanso:"descanso",naodeu:"não deu"}[v.treino]||"")+(completo(v)?", dia completo":"")+(v.menst==="sim"?", menstruada":""):(fut?"":", sem marcação"));
-    h+=`<button class="${cls}" data-k="${k}" aria-label="${desc}" ${fut?"disabled":""}><span class="n">${dn}</span><span class="mb ${v&&v.menst==="sim"?"on":""}"></span></button>`;
+    h+=`<button class="${cls}" data-k="${k}" aria-label="${desc}" ${fut?"disabled":""}><span class="n">${dn}</span><span class="mb ${v&&v.menst==="sim"?"on":""}"></span>${MED_DIAS[k]?`<span class="md" title="Dia de medir"></span>`:""}</button>`;
   }
   $("cal").innerHTML=h;
   $("mSum").innerHTML=passados?`<div class="stat"><span class="label">Treinos</span><b class="num">${tr}</b></div>
@@ -993,6 +997,14 @@ function renderRewards(){
 
 /* ---------- Projeto Verão ---------- */
 const VERAO_INI="2027-02-01", VERAO_FIM="2027-06-21";
+/* Dias de medir (de manhã, em jejum). peso:true = também pesar. */
+const MED_DIAS={"2027-01-07":{n:"Checkpoint de janeiro",peso:true},"2027-01-30":{n:"Medida de partida do Projeto Verão",peso:true},
+ "2027-02-13":{n:"Medição"},"2027-02-27":{n:"Medição do fim de fevereiro",peso:true},"2027-03-13":{n:"Medição"},"2027-03-27":{n:"Medição do fim de março",peso:true},
+ "2027-04-10":{n:"Medição"},"2027-04-24":{n:"Medição do fim de abril",peso:true},"2027-05-08":{n:"Medição"},"2027-05-22":{n:"Medição do fim de maio",peso:true},
+ "2027-06-05":{n:"Medição"},"2027-06-19":{n:"Medição final do Projeto Verão",peso:true},
+ "2027-07-24":{n:"Medição de julho",peso:true},"2027-08-28":{n:"Medição de agosto",peso:true},"2027-09-25":{n:"Medição de setembro",peso:true},"2027-10-30":{n:"Medição de outubro",peso:true}};
+function medBanner(k){const m=MED_DIAS[k];if(!m)return "";const v=dias[k];
+  return `<div class="medday"><b>Dia de medir${m.peso?" e pesar":""}</b><span>${m.n}. De manhã, em jejum, depois de ir ao banheiro. Registre na seção Medidas.</span>${v&&v.menst==="sim"?`<span>Você está menstruada hoje: se puder, meça daqui a 3 ou 4 dias, porque a retenção de líquido aumenta as medidas.</span>`:""}</div>`}
 function renderVerao(){
   const tk=key(today()), ini=parse(VERAO_INI), fim=parse(VERAO_FIM), fmt=x=>String(Math.round(x*10)/10).replace(".",",");
   const totalSem=Math.round((fim-ini)/(7*864e5));
@@ -1036,9 +1048,12 @@ function renderVerao(){
   /* alimentação últimos 7 dias */
   const ult=[];for(let i=0;i<7;i++){const v=dias[key(addD(today(),-i))];if(v&&v.comida)ult.push(v.comida)}
   if(ult.length) h+=`<p class="muted" style="font-size:.88rem">Alimentação nos últimos 7 dias: <b>${ult.filter(x=>x==="plano").length}</b> no plano, ${ult.filter(x=>x==="mais").length} mais ou menos, ${ult.filter(x=>x==="fugiu").length} fugiu.</p>`;
+  const prox=Object.keys(MED_DIAS).filter(k=>k>=tk).slice(0,3);
+  if(prox.length) h+=`<div class="label">Próximas medições</div><ul class="tips">${prox.map(k=>`<li><b>${WDL[parse(k).getDay()]}, ${fmtD(k)}</b>: ${MED_DIAS[k].n}${MED_DIAS[k].peso?", com pesagem":""}</li>`).join("")}</ul>`;
   $("verCard").innerHTML=h;
   /* próxima medição: a cada 2 semanas */
-  const nm=last?addD(parse(last.id),14):today(), alvo=nm<today()?today():nm;
+  const prx=Object.keys(MED_DIAS).find(k=>k>=tk);
+  const nm=prx?parse(prx):(last?addD(parse(last.id),28):today()), alvo=nm<today()?today():nm;
   $("nextMed").textContent=(key(alvo)===tk?"hoje":alvo.getDate()+" de "+MESL[alvo.getMonth()]);
 }
 
