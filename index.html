@@ -214,7 +214,7 @@ footer{font-size:.8rem;color:var(--muted);text-align:center}
 </head><body>
 <main>
   <header>
-    <div class="label">Projeto de inverno · nov 2026 – jan 2027</div>
+    <div class="label" id="eyebrow">Projeto Verão · fev – jun 2027</div>
     <h1>Diário da Retomada</h1>
     <div class="phases" id="phbars"></div>
     <div class="phnames" id="phnames"></div>
@@ -648,7 +648,14 @@ function renderHeader(){
   $("phnames").innerHTML=win.map(x=>`<span class="${x.id===f.id?"cur":""}">${x.nome}</span>`).join("");
   $("stFase").textContent=f.id+". "+f.nome;
   const dd=Math.round((parse(CHECK)-today())/864e5);
+  const tk2=key(today()), dVer=Math.round((parse("2027-02-01")-today())/864e5), dFim=Math.round((parse("2027-06-21")-today())/864e5);
+  if(tk2<"2027-02-01") $("eyebrow").textContent="Preparação · Projeto Verão começa em 1º de fevereiro";
+  else if(tk2<"2027-06-21") $("eyebrow").textContent="Projeto Verão · semana "+(Math.floor((today()-parse("2027-02-01"))/(7*864e5))+1)+" de 20";
+  else if(tk2<"2027-10-01") $("eyebrow").textContent="Verão 2027 · manter o que você conquistou";
+  else $("eyebrow").textContent="Ciclo 2027–2028";
   if(dd>0){$("stCheckL").textContent="Até a pesagem";$("stCheck").textContent=dd+" dias"}
+  else if(dVer>0){$("stCheckL").textContent="Até o Projeto Verão";$("stCheck").textContent=dVer+" dias"}
+  else if(dFim>0){$("stCheckL").textContent="Até o verão";$("stCheck").textContent=dFim+" dias"}
   else{const nx=FASES[ci+1];$("stCheckL").textContent=nx?"Próxima fase: "+nx.nome:"Próxima fase";$("stCheck").textContent=nx?Math.round((parse(nx.ini)-today())/864e5)+" dias":"—"}
   // streak: dias seguidos marcados, contando de hoje (ou ontem se hoje ainda não foi marcado)
   let d=today(); if(!dias[key(d)]) d=addD(d,-1);
