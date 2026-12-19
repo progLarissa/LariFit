@@ -361,7 +361,7 @@ footer{font-size:.8rem;color:var(--muted);text-align:center}
       <span><i style="background:var(--bad-soft);border:2px solid var(--bad)"></i>Não deu</span>
       <span><i style="background:var(--accent);border-radius:2px 50% 50% 50%"></i>Água ok</span>
       <span><i style="background:var(--bad);width:14px;height:4px;border-radius:2px"></i>Menstruação</span>
-      <span>P = presencial</span>
+      <span>P = presencial · C = curso</span>
     </div>
     <div class="card cycle" id="cycleCard"></div>
     <div class="card">
@@ -663,8 +663,20 @@ function renderHeader(){
   $("stStreak").textContent=s;
 }
 const ym=d=>d.getFullYear()+"-"+pad(d.getMonth()+1);
-function presDays(d){const m=config.meses&&config.meses[ym(d)];return m||config.presencial||[]}
-function baseKind(d){if(presDays(d).includes(d.getDay()))return "presencial";return (d.getDay()===0||d.getDay()===6)?"fimdesemana":"casa"}
+/* Trabalho presencial: 2 dias seguidos que giram a cada mês (nov/26 seg-ter, dez ter-qua, jan qua-qui, fev qui-sex, mar sex-seg...).
+   A rotação do mês começa na semana do primeiro lunes do mês: a semana pertence ao mês da sua segunda-feira. */
+const ROT=[[1,2],[2,3],[3,4],[4,5],[5,1]];
+function presDays(d){const m=monday(d), e=config.meses&&config.meses[ym(m)];if(e)return e;
+  const i=((m.getFullYear()-2026)*12+m.getMonth()-10)%5;return ROT[(i+5)%5]}
+/* Feriados (Espanha e Castilla y León) */
+const FERIADOS=new Set(["2026-12-07","2026-12-08","2026-12-25","2027-01-01","2027-01-06","2027-03-25","2027-03-26","2027-04-23","2027-05-01","2027-08-16","2027-10-12","2027-11-01","2027-12-06","2027-12-08","2027-12-25"]);
+/* Curso da EOI: terças e quintas das 15h às 20h, mais as sextas com horário de terça/quinta */
+const CURSO={ini:"2026-10-05",fim:"2027-05-28",ferias:[["2026-12-23","2027-01-10"],["2027-03-22","2027-03-30"]],
+  semAula:["2026-10-26","2026-12-07","2026-12-08","2027-02-08","2027-02-09","2027-04-23"],sextas:["2026-12-18","2027-01-29","2027-03-12","2027-04-16","2027-05-21"]};
+function temCurso(d){const k=key(d);if(k<CURSO.ini||k>CURSO.fim||FERIADOS.has(k)||CURSO.semAula.includes(k))return false;
+  if(CURSO.ferias.some(([a,b])=>k>=a&&k<=b))return false;return d.getDay()===2||d.getDay()===4||CURSO.sextas.includes(k)}
+const bloqueado=d=>kind(d)==="presencial"&&temCurso(d);
+function baseKind(d){if(FERIADOS.has(key(d)))return "folga";if(presDays(d).includes(d.getDay())&&d.getDay()>0&&d.getDay()<6)return "presencial";return (d.getDay()===0||d.getDay()===6)?"fimdesemana":"casa"}
 function kind(d){const e=config.excecoes&&config.excecoes[key(d)];return e||baseKind(d)}
 function isPres(d){return kind(d)==="presencial"}
 const KLAB={presencial:"Presencial",casa:"Teletrabalho",fimdesemana:"Fim de semana",folga:"Folga ou feriado"};
@@ -685,8 +697,8 @@ function planWeek(start){
   const f=faseDe(key(start)>=FASES[0].ini?key(start):FASES[0].ini);
   const done=docs.filter(x=>isTr(x.v)).length;
   let falta=Math.max(0,f.meta-done);
-  const open=docs.filter(x=>x.k>=tk&&!x.v);
-  const rank=x=>{const kd=kind(x.d);return kd==="presencial"?2:(kd==="fimdesemana"?1:0)};
+  const open=docs.filter(x=>x.k>=tk&&!x.v&&!bloqueado(x.d));
+  const rank=x=>{const kd=kind(x.d);return kd==="presencial"?3:(temCurso(x.d)?2:(kd==="fimdesemana"?1:0))};
   const cands=[...open].sort((a,b)=>rank(a)-rank(b)||(a.k<b.k?-1:1)).slice(0,falta).sort((a,b)=>a.k<b.k?-1:1);
   const wn=Math.round((start-parse("2026-11-16"))/(7*864e5)), ord=f.rot?f.rot[((wn%2)+2)%2]:f.treinos.map((_,i)=>i);
   let idx=done;
@@ -694,7 +706,8 @@ function planWeek(start){
     const kd=kind(x.d);
     if(x.v){plan[x.k]={tipo:"marcado"};return}
     if(x.k<tk){plan[x.k]={tipo:"vazio"};return}
-    if(cands.includes(x)){const t=f.treinos[ord[idx%ord.length]];idx++;plan[x.k]={tipo:"treino",t,curto:kd==="presencial"};return}
+    if(bloqueado(x.d)){plan[x.k]={tipo:"bloqueado"};return}
+    if(cands.includes(x)){const t=f.treinos[ord[idx%ord.length]];idx++;plan[x.k]={tipo:"treino",t,curto:kd==="presencial",manha:temCurso(x.d)};return}
     if(kd==="presencial") plan[x.k]={tipo:"ativo"};
     else if(kd==="fimdesemana"||kd==="folga") plan[x.k]={tipo:cands.length>=falta?"bonus":"descanso"};
     else plan[x.k]={tipo:"descanso"};
@@ -714,14 +727,15 @@ function suggestion(k){
   const {plan}=planWeek(monday(d)), p=plan[k];
   if(p.tipo==="marcado"){const v=dias[k];return `<b>Dia marcado</b><span class="muted">${v.treino==="feito"||v.treino==="bonus"?"Treino feito. Bom trabalho.":(v.treino==="naodeu"?"Não deu hoje. A semana se reorganiza sozinha.":"Descanso registrado.")}</span>`}
   if(p.tipo==="vazio") return `<b>Dia sem marcação</b><span class="muted">Se lembrar o que fez, marque abaixo.</span>`;
-  if(p.tipo==="treino") return (k===RESTART?`<span class="label">Domingo do recomeço</span>`:`<span class="label">Treino de hoje</span>`)+treinoHTML(p.t,p.curto)+(k>=START&&k===key(today())?(()=>{const w=rewardWeeks().slice(-1)[0];return w&&!w.ok?`<span class="muted" style="font-size:.85rem">Com este treino, faltam ${Math.max(0,w.min-w.tr-1)} para a recompensa da semana.</span>`:""})():"")+(p.t.tipo===testeTipo(ym(d))&&!p.curto&&!testes[ym(d)]&&k===key(today())?`<span class="muted" style="font-size:.85rem">O teste do mês ainda não foi feito: hoje pode ser ele.</span>`:"");
+  if(p.tipo==="treino") return (k===RESTART?`<span class="label">Domingo do recomeço</span>`:`<span class="label">Treino de hoje</span>`)+(p.manha?`<span class="muted" style="font-size:.88rem"><b>Treine de manhã:</b> à tarde tem curso das 15h às 20h.</span>`:"")+treinoHTML(p.t,p.curto)+(k>=START&&k===key(today())?(()=>{const w=rewardWeeks().slice(-1)[0];return w&&!w.ok?`<span class="muted" style="font-size:.85rem">Com este treino, faltam ${Math.max(0,w.min-w.tr-1)} para a recompensa da semana.</span>`:""})():"")+(p.t.tipo===testeTipo(ym(d))&&!p.curto&&!testes[ym(d)]&&k===key(today())?`<span class="muted" style="font-size:.85rem">O teste do mês ainda não foi feito: hoje pode ser ele.</span>`:"");
+  if(p.tipo==="bloqueado") return `<b>Trabalho presencial e curso: dia sem treino</b><span class="muted">Você sai cedo e só chega às 20h. O descanso de hoje já está no plano. Leve água e um lanche para a tarde.</span>`;
   if(p.tipo==="ativo") return `<b>Dia presencial: sem treino</b><span class="muted">O deslocamento já conta como movimento. Leve a garrafa de água.</span>`;
   if(p.tipo==="bonus") return `<b>Mínimo garantido: dia livre</b><span class="muted">Descanse ou, se quiser, faça o bônus: ${f.bonus}</span>`;
   return `<b>Descanso</b><span class="muted">Os treinos da semana estão distribuídos nos outros dias. Aproveite o passeio com o cachorro.</span>`;
 }
 function renderWeekPlan(){
   const {plan}=planWeek(wkStart);
-  const lab=p=>p.tipo==="treino"?(p.curto?"Curto: ":"")+p.t.t:({marcado:"",vazio:"",ativo:"Presencial, sem treino",bonus:"Livre ou bônus",descanso:"Descanso"}[p.tipo]);
+  const lab=p=>p.tipo==="treino"?(p.curto?"Curto: ":"")+(p.manha?"Manhã: ":"")+p.t.t:({marcado:"",vazio:"",bloqueado:"Trabalho + curso, sem treino",ativo:"Presencial, sem treino",bonus:"Livre ou bônus",descanso:"Descanso"}[p.tipo]);
   const rows=weekDocs(wkStart).filter(x=>plan[x.k].tipo!=="marcado"&&plan[x.k].tipo!=="vazio");
   $("weekPlan").innerHTML=rows.length?`<span class="label">Daqui até domingo</span>`+rows.map(x=>`<div class="wp ${plan[x.k].tipo}"><span>${WD[x.d.getDay()]} ${x.d.getDate()}</span><span>${lab(plan[x.k])}</span></div>`).join(""):"";
 }
@@ -730,7 +744,7 @@ function renderToday(){
   $("selLabel").textContent=isToday?"Hoje":(sel<key(today())?"Editando dia anterior":"Dia futuro");
   $("hojeT").textContent=WDL[d.getDay()]+", "+d.getDate()+" de "+MESL[d.getMonth()];
   const kd=kind(d);
-  const dt=$("dayType"); dt.textContent=KLAB[kd]; dt.className="daytype"+(kd==="presencial"?"":" casa");
+  const dt=$("dayType"); dt.textContent=KLAB[kd]+(temCurso(d)?" · curso 15–20h":""); dt.className="daytype"+(kd==="presencial"?"":" casa");
   $("kindPick").querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.kd===kd||(kd==="fimdesemana"&&c.dataset.kd==="casa"&&false))));
   $("sugg").innerHTML=medBanner(sel)+suggestion(sel);
   form=Object.assign({treino:"",tipo:"",agua:"",dia:"",comida:"",menst:"",joelho:"",nota:""},dias[sel]||{});
@@ -751,7 +765,7 @@ function renderWeek(){
     const sym={feito:"✓",bonus:"+",descanso:"",naodeu:"–"}[t]||"";
     return `<button class="day ${x.k===sel?"sel":""} ${x.k>tk?"future":""}" data-k="${x.k}" aria-label="${WDL[x.d.getDay()]} ${x.d.getDate()}">
       <span class="dw">${WD[x.d.getDay()]}</span><span class="dn num">${x.d.getDate()}</span>
-      <span class="dot ${t}">${sym}</span><span class="drop ${v.agua||""}"></span><span class="mn ${v.menst==="sim"?"on":""}"></span><span class="pd">${isPres(x.d)?"P":""}</span></button>`;
+      <span class="dot ${t}">${sym}</span><span class="drop ${v.agua||""}"></span><span class="mn ${v.menst==="sim"?"on":""}"></span><span class="pd">${(isPres(x.d)?"P":"")+(temCurso(x.d)?"C":"")}</span></button>`;
   }).join("");
   const f=faseDe(key(wkStart)>=FASES[0].ini?key(wkStart):FASES[0].ini);
   const tr=docs.filter(x=>x.v&&(x.v.treino==="feito"||x.v.treino==="bonus")).length;
@@ -776,7 +790,7 @@ function renderWeek(){
   const pm=presDays(wkStart);
   $("lPres").textContent="Dias presenciais em "+MESL[wkStart.getMonth()];
   $("presPick").innerHTML=[1,2,3,4,5].map(i=>`<button class="chip" data-wd="${i}" aria-pressed="${pm.includes(i)}">${WDL[i]}</button>`).join("")+
-    (config.meses&&config.meses[ym(wkStart)]?"":`<span class="muted" style="font-size:.85rem;align-self:center">Ainda não definidos para este mês.</span>`);
+    (config.meses&&config.meses[ym(wkStart)]?"":`<span class="muted" style="font-size:.85rem;align-self:center">Calculados pela sua rotação. Toque para corrigir se mudar.</span>`);
 }
 function phaseHTML(f,full){
   return `<div class="label">Fase ${f.id} · ${fmtR(f.ini,f.fim)}</div><h3>${f.nome}</h3><p>${f.foco}</p>
